@@ -185,7 +185,7 @@ const pages = {
 async home(){
   const [a,n] = await Promise.all([get('anthologies'),news()]);
   return hero(`NSPP 2027 · ${esc(CFG.prize)} total cash prize`,'A New Chapter Begins.','Celebrating the creativity, imagination and literary voices of Nigerian undergraduates.',
-    `<div class="row"><a class="btn alt" href="#/article/call-opens">Submissions open ${esc(CFG.opens)}</a><a class="btn alt" href="#/archive">Explore the Archive</a><a class="btn alt" href="#/anthologies">Browse Anthologies</a></div>`)
+    `<div class="row"><a class="btn alt" href="portal.html">Submit a Poem</a><a class="btn alt" href="#/archive">Explore the Archive</a><a class="btn alt" href="#/anthologies">Browse Anthologies</a></div>`)
   + sec(`<h2>About the Prize</h2><p>Established in 2016 at the University of Ibadan, NSPP stimulates creativity and critical thinking and gives student poets a platform for recognition and publication. <a href="#/about">Read our story →</a></p><div class="grid four">${[['2016','Established'],['About 3,500','Entries, reported 2022'],['100+','Tertiary institutions'],['6 · 541','Anthologies · poems']].map(s=>card(...s)).join('')}</div>`)
   + sec('<h2>Our mission</h2><p>To discover, celebrate and nurture the literary talent of Nigerian undergraduates.</p>','tint')
   + sec(`<h2>The anthology shelf</h2>${shelf(a)}`)
@@ -317,7 +317,7 @@ async function route(){
   const [name,id] = location.hash.replace(/^#\/?/,'').split('/');
   const page = name || 'home';
   $('#nav').classList.remove('open'); $('#menu').setAttribute('aria-expanded','false');
-  $('#nav').innerHTML = LINKS.map(([k,t])=>`<a href="#/${k}"${k===page?' aria-current="page"':''}>${t}</a>`).join('')+`<a class="btn" href="#/article/call-opens">Submissions open ${esc(CFG.opens.replace(/ \d{4}$/,''))}</a>`;
+  $('#nav').innerHTML = LINKS.map(([k,t])=>`<a href="#/${k}"${k===page?' aria-current="page"':''}>${t}</a>`).join('')+`<a class="btn" href="portal.html">Submit a Poem</a>`;
   main.innerHTML = sec('<div class="grid"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div><p>Loading…</p>');
   stale = false;
   let html;
@@ -334,7 +334,7 @@ async function route(){
   scrollTo(0,0);
 }
 function footer(){
-  $('#foot').innerHTML = `<p><b>NSPP</b> · An initiative of Poets in Nigeria (PIN)</p><p>${LINKS.map(([k,t])=>`<a href="#/${k}">${t}</a>`).join('')}<a href="#/article/call-opens">Submit a Poem</a><a href="#/privacy">Privacy</a><a href="#/terms">Terms</a></p><p>${esc(CFG.email)} · ${esc(CFG.social)} · © 2027 NSPP/PIN</p>`;
+  $('#foot').innerHTML = `<p><b>NSPP</b> · An initiative of Poets in Nigeria (PIN)</p><p>${LINKS.map(([k,t])=>`<a href="#/${k}">${t}</a>`).join('')}<a href="portal.html">Submit a Poem</a><a href="#/privacy">Privacy</a><a href="#/terms">Terms</a></p><p>${esc(CFG.email)} · ${esc(CFG.social)} · © 2027 NSPP/PIN</p>`;
 }
 $('#menu').onclick = ()=>$('#menu').setAttribute('aria-expanded',$('#nav').classList.toggle('open'));
 addEventListener('hashchange',route);

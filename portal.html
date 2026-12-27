@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en-NG">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://*.supabase.co; base-uri 'none'; form-action 'none'">
+<title>Applicant Portal | NSPP</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:17px/1.6 'Source Sans 3',system-ui,sans-serif;background:#FAF7EF;color:#222522}
+h1,h2,.logo{font-family:'Cormorant Garamond',Georgia,serif;color:#173F2F;line-height:1.15;margin-bottom:16px}
+header{background:#fff;border-bottom:3px solid #C9A24B;padding:16px 24px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px}
+.logo{font-size:28px;font-weight:700;margin:0;text-decoration:none}
+a{color:#173F2F}
+main{max-width:680px;margin:auto;padding:24px 16px 52px}
+.box{background:#fff;border:1px solid #e4ddc8;padding:24px;margin-bottom:16px}
+label{display:block;font-weight:600;margin-bottom:16px}
+input,select,textarea{display:block;width:100%;font:16px 'Source Sans 3',sans-serif;padding:11px;border:1px solid #8b897f;border-radius:3px;background:#fff;margin-top:4px}
+input[type=checkbox]{display:inline;width:auto;margin-right:8px}
+button{font:600 15px 'Source Sans 3',sans-serif;background:#173F2F;color:#fff;border:2px solid #173F2F;border-radius:3px;padding:10px 22px;cursor:pointer;margin:0 8px 8px 0}
+button.alt{background:#fff;color:#173F2F;border-color:#C9A24B}button:disabled{opacity:.5}
+.note{background:#fbe9c6;border:1px solid #cfb67c;padding:12px 16px;margin-bottom:16px}
+.ok{background:#deebdf;border-color:#9dbca1}.bad{background:#f7dad4;border-color:#d3a79e}
+.poem{white-space:pre-wrap;margin:16px 0}
+:focus-visible{outline:3px solid #C9A24B}
+</style>
+</head>
+<body>
+<header><a class="logo" href="index.html">NSPP</a><button class="alt" id="out" hidden>Sign out</button></header>
+<main id="main">Loading…</main>
+<script>
+'use strict';
+const URL_ = "https://grqjhhkhqkasapqdendc.supabase.co";
+const KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdycWpoaGtocWthc2FwcWRlbmRjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzNDU2MDksImV4cCI6MjExMzkyMTYwOX0.HArXTi4s1sPc-Z0yD-rtpRcb7eaaU2YalL3o8KHIJMQ"; // anon key only
+
+const $ = s => document.querySelector(s);
+const main = $('#main');
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const here = location.origin + location.pathname;
+let session = null, profile = null;
+try{session = JSON.parse(sessionStorage.getItem('nspp'))}catch{}
+function keep(s){session=s;$('#out').hidden=!s;try{s?sessionStorage.setItem('nspp',JSON.stringify(s)):sessionStorage.removeItem('nspp')}catch{}}
+
+async function call(path,{method='GET',body,headers={}}={},retried){
+  const r = await fetch(URL_+path,{method,signal:AbortSignal.timeout(30000),
+    headers:{apikey:KEY,Authorization:'Bearer '+(session?session.access_token:KEY),'Content-Type':'application/json',...headers},body:body&&JSON.stringify(body)});
+  if (r.status===401 && session?.refresh_token && !retried){
+    const n = await fetch(URL_+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:session.refresh_token})});
+    if (n.ok){keep(await n.json()); return call(path,{method,body,headers},true)}
+    keep(null); throw new Error('Your session ended. Reload and sign in again.');
+  }
+  const data = await r.json().catch(()=>null);
+  if (!r.ok) throw new Error(data?.error_description || data?.msg || data?.error || data?.message || 'Request failed. Try again.');
+  return data;
+}
+
+const box = (title,html,msg='',cls='') => {main.innerHTML = `<h1>${title}</h1>${msg?`<div class="note ${cls}" role="alert">${esc(msg)}</div>`:''}<div class="box">${html}</div>`; scrollTo(0,0)};
+const field = (name,label,type='text',extra='required',value='') => `<label>${label}<input name="${name}" type="${type}" value="${esc(value)}" ${extra}></label>`;
+function onSubmit(fn){
+  const f = main.querySelector('form');
+  f.onsubmit = async e=>{
+    e.preventDefault(); const b=f.querySelector('button'); b.disabled=true;
+    try{await fn(Object.fromEntries(new FormData(f)))}
+    catch(err){
+      let n=f.querySelector('.note'); if(!n){f.insertAdjacentHTML('afterbegin','<div class="note bad" role="alert"></div>'); n=f.querySelector('.note')}
+      n.textContent=err.message;
+    }
+    b.disabled=false;
+  };
+}
+
+/* ---- account screens ---- */
+function signIn(msg='',cls=''){
+  box('Sign in',`<form>${field('email','Email','email')}${field('password','Password','password')}<button>Sign in</button></form><button class="alt" id="reg">Create account</button><button class="alt" id="forgot">Forgot password</button>`,msg,cls);
+  onSubmit(async d=>{keep(null); keep(await call('/auth/v1/token?grant_type=password',{method:'POST',body:d})); await dashboard()});
+  $('#reg').onclick=register; $('#forgot').onclick=forgot;
+}
+function register(){
+  box('Create your account',`<form>${field('full_name','Full name')}${field('email','Email address','email')}${field('password','Password (8 characters or more)','password','required minlength="8" autocomplete="new-password"')}${field('confirm','Confirm password','password','required autocomplete="new-password"')}<label><input type="checkbox" required>I accept the <a href="index.html#/terms" target="_blank">Terms</a> and <a href="index.html#/privacy" target="_blank">Privacy Notice</a></label><button>Create account</button></form><button class="alt" id="back">I already have an account</button>`);
+  onSubmit(async d=>{
+    if (d.password!==d.confirm) throw new Error('The passwords do not match.');
+    keep(null);
+    const r = await call('/auth/v1/signup?redirect_to='+encodeURIComponent(here),{method:'POST',body:{email:d.email,password:d.password,data:{full_name:d.full_name}}});
+    if (r.access_token){keep(r); await dashboard()}
+    else signIn('Check your email for a verification link, then sign in.','ok');
+  });
+  $('#back').onclick=()=>signIn();
+}
+function forgot(){
+  box('Forgot password',`<form>${field('email','Email','email')}<button>Send reset link</button></form><button class="alt" id="back">Back</button>`);
+  onSubmit(async d=>{await call('/auth/v1/recover?redirect_to='+encodeURIComponent(here),{method:'POST',body:d}); signIn('If that email has an account, a reset link has been sent.','ok')});
+  $('#back').onclick=()=>signIn();
+}
+function reset(){
+  box('Reset password',`<form>${field('password','New password','password','required minlength="8"')}<button>Save password</button></form>`);
+  onSubmit(async d=>{await call('/auth/v1/user',{method:'PUT',body:d}); await dashboard('Password changed.')});
+}
+
+/* ---- applicant steps ---- */
+async function dashboard(msg=''){
+  const me = '&user_id=eq.'+session.user.id;
+  const [p,paid,sub,settings] = await Promise.all([
+    call('/rest/v1/profiles?select=*'+me),
+    call('/rest/v1/payments?select=reference,status&edition=eq.2027&order=id.desc'+me),
+    call('/rest/v1/submissions?select=reference,title,status,created_at&edition=eq.2027'+me),
+    call('/rest/v1/site_settings?select=key,value')]);
+  profile = p[0];
+  const s = Object.fromEntries(settings.map(r=>[r.key,r.value]));
+  if (sub[0]) return received(sub[0]);
+  if (!profile) return editProfile();
+  if (s.submissions!=='open') return box('Submissions closed','<p>Please check back when the call opens.</p>',msg);
+  if (paid.some(x=>x.status==='success')) return poem(msg);
+  const test = paid[0];
+  box('Payment',`<h2>₦${Number(s.fee_ngn).toLocaleString('en-NG')}</h2><p>Purpose: NSPP 2027 entry<br>Account: ${esc(profile.full_name)} · ${esc(session.user.email)}</p><form><button>Continue to secure payment</button></form>${test?'<button class="alt" id="check">I have paid: check again</button>':''}<button class="alt" id="ed">Edit profile</button>`,msg);
+  onSubmit(async()=>{
+    const r = await call('/functions/v1/payment',{method:'POST',body:{action:'start'}});
+    if (r.paid) return dashboard('Payment already confirmed.');
+    if (!/^https:\/\/checkout\.paystack\.com\//.test(r.url)) throw new Error('Unexpected payment address.');
+    location.assign(r.url);
+  });
+  if (test) $('#check').onclick=()=>verify(test.reference);
+  $('#ed').onclick=editProfile;
+}
+
+async function verify(reference){
+  box('Verifying payment','<p>Do not pay again while we confirm.</p>');
+  try{
+    const r = await call('/functions/v1/payment',{method:'POST',body:{action:'verify',reference}});
+    await dashboard(r.status==='success'?'Payment confirmed.':r.status==='failed'?'Payment failed. Nothing has been unlocked.':'Payment not completed yet. If you paid, check again shortly.');
+  }catch(e){box('Could not verify','<button id="again">Check again</button>',e.message,'bad'); $('#again').onclick=()=>verify(reference)}
+}
+
+function editProfile(){
+  const p = profile || {full_name:session.user.user_metadata?.full_name, country:'Nigeria'};
+  const f = (k,l,req='required') => field(k,l,'text',req+' maxlength="120"',p[k]);
+  const pick = (k,l,list) => `<label>${l}<select name="${k}" required><option value="">Choose…</option>${list.map(x=>`<option ${p[k]===x?'selected':''}>${x}</option>`).join('')}</select></label>`;
+  box('Complete your profile',`<form>${f('full_name','Full legal name')}${f('pen_name','Pen name (optional)','')}${f('phone','Phone (recommended)','')}${f('country','Country of study')}${pick('institution_type','Institution type',['University','Polytechnic','Monotechnic','College of Education','Other'])}${f('institution_name','Institution name')}${f('state','State of institution','')}${f('department','Faculty / department / programme')}${pick('level','Current level',['100','200','300','400','500','600','ND','HND','Other'])}<label><input type="checkbox" required ${profile?'checked':''}>I confirm I am currently an undergraduate</label><button>Save and continue</button></form>`);
+  onSubmit(async d=>{
+    await call('/rest/v1/profiles?on_conflict=user_id',{method:'POST',body:{...d,user_id:session.user.id,is_undergraduate:true},headers:{Prefer:'resolution=merge-duplicates'}});
+    await dashboard('Profile saved.');
+  });
+}
+
+function poem(msg=''){
+  const key = 'nsppDraft:'+session.user.id;
+  let d = {title:'',poem:''};
+  try{d = JSON.parse(localStorage.getItem(key)) || d}catch{}
+  const lines = t => t.split('\n').filter(l=>l.trim()).length;
+  const write = () => {
+    box('Submit your poem',`<form>${field('title','Poem title','text','required maxlength="150"',d.title)}<label>Poem text<textarea name="poem" rows="16" maxlength="5000" required>${esc(d.poem)}</textarea></label><p id="count"></p><label><input type="checkbox" required>This poem is original, mine and unpublished</label><label><input type="checkbox" required>I have read the competition rules</label><button>Preview</button></form>`,msg,'ok');
+    const t = main.querySelector('textarea');
+    const count = () => $('#count').textContent = `${lines(t.value)} / 30 lines (blank lines are not counted)`;
+    main.querySelector('form').oninput = e=>{
+      d = {title:main.querySelector('[name=title]').value,poem:t.value};
+      try{localStorage.setItem(key,JSON.stringify(d))}catch{}
+      count();
+    };
+    count();
+    onSubmit(async()=>{if (lines(d.poem)>30) throw new Error(`Remove ${lines(d.poem)-30} lines to continue.`); msg=''; review()});
+  };
+  const review = () => {
+    box('Review your entry',`<h2>${esc(d.title)}</h2><div class="poem">${esc(d.poem)}</div><form><label><input type="checkbox" required>I understand I cannot edit after final submission</label><button>Confirm and submit</button></form><button class="alt" id="back">Back and edit</button>`);
+    onSubmit(async()=>{
+      await call('/rest/v1/rpc/submit_poem',{method:'POST',body:{p_title:d.title,p_poem:d.poem}});
+      try{localStorage.removeItem(key)}catch{}
+      await dashboard();
+    });
+    $('#back').onclick=write;
+  };
+  write();
+}
+
+const received = s => box('Submission received',`<p>Reference: <b>${esc(s.reference)}</b>. Keep this number.</p><p>Title: ${esc(s.title)}<br>Edition: NSPP 2027<br>Date: ${esc(new Date(s.created_at).toLocaleDateString('en-NG'))}<br>Status: ${esc(s.status)}</p>`,'Your poem was submitted.','ok');
+
+/* ---- start ---- */
+$('#out').onclick=async()=>{try{await call('/auth/v1/logout?scope=local',{method:'POST'})}catch{} keep(null); profile=null; signIn()};
+(async()=>{
+  if (!URL_.startsWith('https://')) return box('Not connected','<p>Add your Supabase URL and anon key at the top of the script.</p>');
+  const hash = new URLSearchParams(location.hash.slice(1)), ref = new URLSearchParams(location.search).get('reference');
+  history.replaceState(null,'',location.pathname);   // remove tokens from the address bar
+  try{
+    if (hash.get('error_description')) return signIn(hash.get('error_description').slice(0,150),'bad');
+    if (hash.get('access_token')){
+      keep({access_token:hash.get('access_token'),refresh_token:hash.get('refresh_token')});
+      session.user = await call('/auth/v1/user'); keep(session);
+      return hash.get('type')==='recovery' ? reset() : await dashboard('Email verified.');
+    }
+    if (!session) return signIn(ref?'Sign in to confirm your payment. Do not pay again.':'');
+    keep(session);
+    if (ref) return await verify(ref);
+    await dashboard();
+  }catch(e){keep(null); signIn(e.message,'bad')}
+})();
+</script>
+</body>
+</html>
