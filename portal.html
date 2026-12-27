@@ -27,6 +27,93 @@ button.alt{background:#fff;color:#173F2F;border-color:#C9A24B}button:disabled{op
 .poem{white-space:pre-wrap;margin:16px 0}
 :focus-visible{outline:3px solid #C9A24B}
 </style>
+<style>
+/* NSPP new look */
+:root{--fo:#173F2F;--go:#C9A24B;--iv:#FAF7EF;--ch:#222522;--ln:#ebe5d5;--sh:0 1px 2px rgba(23,63,47,.04),0 10px 30px rgba(23,63,47,.07)}
+html{scroll-behavior:smooth}
+body{background:var(--iv);color:var(--ch);line-height:1.65;-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
+h1,h2,h3{letter-spacing:-.01em;text-wrap:balance}
+
+/* header */
+header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--ln)}
+header .w{padding-top:12px;padding-bottom:12px}
+header:has(>.logo){padding:12px max(20px,calc((100% - 1120px)/2));align-items:center}
+.logo small{letter-spacing:.02em;opacity:.7;margin-top:2px}
+nav{gap:4px}
+nav a:not(.btn){text-decoration:none;padding:8px 12px;border-radius:99px;transition:background .2s}
+nav a:not(.btn):hover,nav a[aria-current]:not(.btn){background:#eef2ec}
+nav .btn{margin-left:8px}
+
+/* buttons */
+.btn,main button{font:600 15px 'Source Sans 3',system-ui,sans-serif;min-height:46px;padding:11px 24px;border-radius:99px;border:1.5px solid var(--fo);cursor:pointer;transition:transform .2s,box-shadow .2s,opacity .2s}
+main button{background:var(--fo);color:#fff;margin:0 8px 10px 0}
+.btn.alt,main button.alt{background:transparent;color:var(--fo);border-color:#d8cfb6}
+.btn:hover,main button:hover:not(:disabled){opacity:1;transform:translateY(-2px);box-shadow:0 8px 20px rgba(23,63,47,.16)}
+main button:disabled{opacity:.5;transform:none}
+
+/* hero */
+.hero{padding:96px 0;background:radial-gradient(circle at 85% 15%,rgba(201,162,75,.28),transparent 45%),linear-gradient(150deg,#1c4b38,#0f2a20)}
+.hero h1{font-size:clamp(42px,8vw,76px);max-width:14ch;line-height:1.05}
+.hero p{max-width:54ch;opacity:.92}
+.hero .kicker{opacity:1;letter-spacing:.06em}
+.hero .row{gap:12px;margin-top:28px}
+.hero .btn.alt{color:#fff;border-color:rgba(255,255,255,.4)}
+.hero .row .btn:first-child{background:var(--go);border-color:var(--go);color:#10291f}
+
+/* content */
+section{padding:72px 0}.tint{background:#f2eddf}
+.grid{gap:20px}
+.card,details,.box{background:#fff;border:1px solid var(--ln);border-radius:18px;box-shadow:var(--sh)}
+.card{transition:transform .2s,border-color .2s}
+.card:has(a):hover{transform:translateY(-4px);border-color:var(--go)}
+.grid.four .card h3{font-size:30px}
+summary{padding:2px 0}
+.shelf{gap:20px}
+.cover{border:0;border-radius:6px 14px 14px 6px;outline:1px solid rgba(201,162,75,.7);outline-offset:-10px;background:linear-gradient(90deg,#0f2a20 0 7px,#1c4b38 8px,#173F2F);box-shadow:var(--sh);transition:transform .25s}
+.shelf>div:hover .cover{transform:translateY(-6px) rotate(-1deg)}
+.shelf .btn{padding:8px 10px}
+.ph,.sk{border-radius:18px}
+.sk{animation:pulse 1.2s ease-in-out infinite alternate}
+@keyframes pulse{to{opacity:.45}}
+
+/* forms */
+label{font-size:15px}
+input:not([type=checkbox]),select,textarea{font-size:16px;padding:13px 15px;border:1.5px solid #ddd6c3;border-radius:12px;background:#fff;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--fo);box-shadow:0 0 0 4px rgba(23,63,47,.12)}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--fo);vertical-align:-3px;margin-right:10px}
+textarea{resize:vertical}
+textarea[name=poem],.poem{font:20px/1.8 'Cormorant Garamond',Georgia,serif}
+.poem{white-space:pre-wrap}
+.note{border-radius:12px}
+
+/* portal */
+body>main#main:has(.box){max-width:640px;padding:48px 20px 80px}
+main:has(>.box)>h1{text-align:center;font-size:clamp(34px,7vw,46px);margin-bottom:24px}
+.box{padding:32px}
+.box form>button{width:100%;margin:4px 0 8px}
+.box h2{font-size:34px}
+
+footer{padding:64px 0 40px}
+footer a{text-decoration:none;opacity:.8;padding:4px 0}footer a:hover{opacity:1;text-decoration:underline}
+
+@media(max-width:920px){
+  nav.open{padding:8px 0;max-height:75vh;overflow:auto}
+  nav .btn{margin:8px 0 0}
+  nav a:not(.btn){padding:12px 16px}
+}
+@media(max-width:600px){
+  body{font-size:16px}
+  section{padding:48px 0}.hero{padding:60px 0}
+  .w{padding:0 20px}
+  .hero .row{flex-direction:column}
+  .grid.four{grid-template-columns:1fr 1fr;gap:12px}
+  .grid.four .card{padding:16px}
+  .shelf{gap:14px}
+  .box{padding:22px 18px}
+  h2{font-size:29px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+</style>
 </head>
 <body>
 <header><a class="logo" href="index.html">NSPP</a><button class="alt" id="out" hidden>Sign out</button></header>
@@ -105,7 +192,7 @@ async function dashboard(msg=''){
   const [p,paid,sub,settings] = await Promise.all([
     call('/rest/v1/profiles?select=*'+me),
     call('/rest/v1/payments?select=reference,status&edition=eq.2027&order=id.desc'+me),
-    call('/rest/v1/submissions?select=reference,title,status,created_at&edition=eq.2027'+me),
+    call('/rest/v1/submissions?select=reference,title,status,created_at,poem&edition=eq.2027'+me),
     call('/rest/v1/site_settings?select=key,value')]);
   profile = p[0];
   const s = Object.fromEntries(settings.map(r=>[r.key,r.value]));
@@ -173,7 +260,7 @@ function poem(msg=''){
   write();
 }
 
-const received = s => box('Submission received',`<p>Reference: <b>${esc(s.reference)}</b>. Keep this number.</p><p>Title: ${esc(s.title)}<br>Edition: NSPP 2027<br>Date: ${esc(new Date(s.created_at).toLocaleDateString('en-NG'))}<br>Status: ${esc(s.status)}</p>`,'Your poem was submitted.','ok');
+const received = s => box('Submission received',`<p>Reference: <b>${esc(s.reference)}</b>. Keep this number.</p><p>Title: ${esc(s.title)}<br>Edition: NSPP 2027<br>Date: ${esc(new Date(s.created_at).toLocaleDateString('en-NG'))}<br>Status: ${esc(s.status)}</p><div class="poem">${esc(s.poem)}</div>`,'Your poem was submitted.','ok');
 
 /* ---- start ---- */
 $('#out').onclick=async()=>{try{await call('/auth/v1/logout?scope=local',{method:'POST'})}catch{} keep(null); profile=null; signIn()};

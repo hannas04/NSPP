@@ -62,6 +62,125 @@ nav{display:none;width:100%;flex-direction:column;align-items:stretch}nav.open{d
 @media(max-width:600px){.shelf{grid-template-columns:repeat(2,1fr)}.split{grid-template-columns:1fr}section,.hero{padding:40px 0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+<style>
+/* NSPP new look */
+:root{--fo:#173F2F;--go:#C9A24B;--iv:#FAF7EF;--ch:#222522;--ln:#ebe5d5;--sh:0 1px 2px rgba(23,63,47,.04),0 10px 30px rgba(23,63,47,.07)}
+html{scroll-behavior:smooth}
+body{background:var(--iv);color:var(--ch);line-height:1.65;-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
+h1,h2,h3{letter-spacing:-.01em;text-wrap:balance}
+
+/* header */
+header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--ln)}
+header .w{padding-top:12px;padding-bottom:12px}
+header:has(>.logo){padding:12px max(20px,calc((100% - 1120px)/2));align-items:center}
+.logo small{letter-spacing:.02em;opacity:.7;margin-top:2px}
+nav{gap:4px}
+nav a:not(.btn){text-decoration:none;padding:8px 12px;border-radius:99px;transition:background .2s}
+nav a:not(.btn):hover,nav a[aria-current]:not(.btn){background:#eef2ec}
+nav .btn{margin-left:8px}
+
+/* buttons */
+.btn,main button{font:600 15px 'Source Sans 3',system-ui,sans-serif;min-height:46px;padding:11px 24px;border-radius:99px;border:1.5px solid var(--fo);cursor:pointer;transition:transform .2s,box-shadow .2s,opacity .2s}
+main button{background:var(--fo);color:#fff;margin:0 8px 10px 0}
+.btn.alt,main button.alt{background:transparent;color:var(--fo);border-color:#d8cfb6}
+.btn:hover,main button:hover:not(:disabled){opacity:1;transform:translateY(-2px);box-shadow:0 8px 20px rgba(23,63,47,.16)}
+main button:disabled{opacity:.5;transform:none}
+
+/* hero */
+.hero{padding:96px 0;background:radial-gradient(circle at 85% 15%,rgba(201,162,75,.28),transparent 45%),linear-gradient(150deg,#1c4b38,#0f2a20)}
+.hero h1{font-size:clamp(42px,8vw,76px);max-width:14ch;line-height:1.05}
+.hero p{max-width:54ch;opacity:.92}
+.hero .kicker{opacity:1;letter-spacing:.06em}
+.hero .row{gap:12px;margin-top:28px}
+.hero .btn.alt{color:#fff;border-color:rgba(255,255,255,.4)}
+.hero .row .btn:first-child{background:var(--go);border-color:var(--go);color:#10291f}
+
+/* content */
+section{padding:72px 0}.tint{background:#f2eddf}
+.grid{gap:20px}
+.card,details,.box{background:#fff;border:1px solid var(--ln);border-radius:18px;box-shadow:var(--sh)}
+.card{transition:transform .2s,border-color .2s}
+.card:has(a):hover{transform:translateY(-4px);border-color:var(--go)}
+.grid.four .card h3{font-size:30px}
+summary{padding:2px 0}
+.shelf{gap:20px}
+.cover{border:0;border-radius:6px 14px 14px 6px;outline:1px solid rgba(201,162,75,.7);outline-offset:-10px;background:linear-gradient(90deg,#0f2a20 0 7px,#1c4b38 8px,#173F2F);box-shadow:var(--sh);transition:transform .25s}
+.shelf>div:hover .cover{transform:translateY(-6px) rotate(-1deg)}
+.shelf .btn{padding:8px 10px}
+.ph,.sk{border-radius:18px}
+.sk{animation:pulse 1.2s ease-in-out infinite alternate}
+@keyframes pulse{to{opacity:.45}}
+
+/* forms */
+label{font-size:15px}
+input:not([type=checkbox]),select,textarea{font-size:16px;padding:13px 15px;border:1.5px solid #ddd6c3;border-radius:12px;background:#fff;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--fo);box-shadow:0 0 0 4px rgba(23,63,47,.12)}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--fo);vertical-align:-3px;margin-right:10px}
+textarea{resize:vertical}
+textarea[name=poem],.poem{font:20px/1.8 'Cormorant Garamond',Georgia,serif}
+.poem{white-space:pre-wrap}
+.note{border-radius:12px}
+
+/* portal */
+body>main#main:has(.box){max-width:640px;padding:48px 20px 80px}
+main:has(>.box)>h1{text-align:center;font-size:clamp(34px,7vw,46px);margin-bottom:24px}
+.box{padding:32px}
+.box form>button{width:100%;margin:4px 0 8px}
+.box h2{font-size:34px}
+
+footer{padding:64px 0 40px}
+footer a{text-decoration:none;opacity:.8;padding:4px 0}footer a:hover{opacity:1;text-decoration:underline}
+
+@media(max-width:920px){
+  nav.open{padding:8px 0;max-height:75vh;overflow:auto}
+  nav .btn{margin:8px 0 0}
+  nav a:not(.btn){padding:12px 16px}
+}
+@media(max-width:600px){
+  body{font-size:16px}
+  section{padding:48px 0}.hero{padding:60px 0}
+  .w{padding:0 20px}
+  .hero .row{flex-direction:column}
+  .grid.four{grid-template-columns:1fr 1fr;gap:12px}
+  .grid.four .card{padding:16px}
+  .shelf{gap:14px}
+  .box{padding:22px 18px}
+  h2{font-size:29px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+</style>
+<style>
+/* NSPP hero picture */
+.hero{background:linear-gradient(90deg,rgba(13,34,24,.92) 0%,rgba(13,34,24,.75) 40%,rgba(13,34,24,0) 70%),url('hero.jpg') center 25%/cover no-repeat #173F2F}
+.hero:has(.row){min-height:580px;display:flex;align-items:center}
+.hero>.w{width:100%}
+.hero h1{max-width:11ch}
+.hero p{max-width:40ch}
+@media(max-width:920px){
+  .hero{background:linear-gradient(rgba(13,34,24,.8),rgba(13,34,24,.8)),url('hero.jpg') 75% center/cover no-repeat #173F2F}
+}
+
+</style>
+<style>
+/* NSPP mobile hero buttons */
+@media(max-width:600px){
+  .hero .row{display:grid;grid-template-columns:max-content;justify-content:start;gap:10px;margin-top:24px}
+  .hero .row .btn{min-height:44px;padding:9px 22px;font-size:14px;text-align:center}
+}
+</style>
+<style>
+/* NSPP burger menu */
+@media(max-width:920px){
+  #menu{display:inline-flex;align-items:center;justify-content:center;position:relative;width:46px;height:46px;min-height:46px;padding:0;font-size:0;border:1px solid #e3dcc8;border-radius:50%;background:#fff}
+  #menu::before,#menu::after{content:"";position:absolute;left:13px;width:18px;height:2px;border-radius:2px;background:#173F2F;transition:transform .25s,top .25s}
+  #menu::before{top:15px}
+  #menu::after{top:27px}
+  #menu{background-image:linear-gradient(#C9A24B,#C9A24B);background-repeat:no-repeat;background-size:12px 2px;background-position:right 13px center}
+  #menu[aria-expanded="true"]{background-color:#eef2ec;background-size:0 0}
+  #menu[aria-expanded="true"]::before{top:21px;transform:rotate(45deg)}
+  #menu[aria-expanded="true"]::after{top:21px;transform:rotate(-45deg)}
+}
+</style>
 </head>
 <body>
 <a class="skip" href="#main" onclick="event.preventDefault();document.getElementById('main').focus()">Skip to content</a>
