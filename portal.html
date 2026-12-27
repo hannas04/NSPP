@@ -192,7 +192,7 @@ $('#out').onclick=async()=>{try{await call('/auth/v1/logout?scope=local',{method
     keep(session);
     if (ref) return await verify(ref);
     await dashboard();
-  }catch(e){keep(null); signIn(e.message,'bad')}
+  }catch(e){signIn(e.message,'bad')}
 })();
 </script>
 </body>
