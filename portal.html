@@ -7,7 +7,7 @@
   <meta name="referrer" content="no-referrer">
   <meta
     http-equiv="Content-Security-Policy"
-    content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data:; connect-src https://*.supabase.co; base-uri 'none'; form-action 'none'"
+    content="default-src 'none'; img-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data:; connect-src https://*.supabase.co; base-uri 'none'; form-action 'none'"
   >
   <title>Applicant Portal | NSPP</title>
   <link
@@ -577,54 +577,117 @@ editProfile = function(){
 };
 </script>
 <script>
-/* NSPP anthology shop: paste just above </body> in portal.html */
+/* NSPP anthology shop v2 */
 (()=>{
   const BOOKS = {2016:'The Sun Will Rise Again',2017:'Mixed History',2018:'Deep Dreams',2019:'Micah',2020:'The House That Built Me',2021:'Portrait of Water'};
-  const COVERS = {2016:'the sun will rise again cover.jpeg',2017:'mixed history cover.jpeg',2018:'deep dreams cover.jpeg',2019:'micah cover.jpeg',2020:'the house that built  me cover.jpeg'};
-  const SCREENS = ['Payment','Submit your poem','Submission received','Submissions closed'];
-  async function shop(){
-    const title = main.querySelector('h1')?.textContent;
-    if (!session || !SCREENS.includes(title) || main.querySelector('#shop')) return;
-    if (title==='Payment'){
-      const form = main.querySelector('.box form'), info = main.querySelector('.box p');
-      form?.remove();
-      if (info) info.textContent = 'Buy one anthology of your choice below to unlock your poem submission.';
+  const COVERS = {2016:'the sun will rise again cover.jpeg',2017:'mixed history cover.jpeg',2018:'deep dreams cover.jpeg',2019:'micah cover.jpeg',2020:'the house that built me cover.jpeg'};
+  const KEY_ = 'nsppBook';
+  const store = fn => { try{ return fn(sessionStorage); }catch{ return null; } };
+
+  // remember which book was clicked on the public site
+  try{
+    const p = new URL(performance.getEntriesByType('navigation')[0].name).searchParams;
+    if (BOOKS[p.get('book')]) store(s=>s.setItem(KEY_,p.get('book')));
+    else if (!p.get('reference')) store(s=>s.removeItem(KEY_));
+  }catch{}
+  const wanted = () => { const y = store(s=>s.getItem(KEY_)); return BOOKS[y] ? +y : null; };
+  document.querySelector('#out').addEventListener('click',()=>store(s=>s.removeItem(KEY_)));
+
+  const make = (tag,text,cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+  const payments = () => call('/rest/v1/payments?select=reference,status,anthology_year&order=id.desc&user_id=eq.'+session.user.id);
+
+  function bookCard(year, owned, msg){
+    const card = make('div');
+    card.style.cssText = 'text-align:center;margin-bottom:24px';
+    if (COVERS[year]){
+      const img = make('img'); img.alt = 'Cover of '+BOOKS[year]; img.src = encodeURI(COVERS[year]);
+      img.style.cssText = 'display:block;width:150px;max-width:60%;margin:0 auto 10px;border-radius:8px';
+      img.onerror = () => img.remove();
+      card.append(img);
     }
-    const el = document.createElement('div');
-    el.id = 'shop'; el.className = 'box';
-    el.innerHTML = '<h2>Anthologies</h2><p id="shopmsg" role="status">Loading…</p>';
-    main.append(el);
-    const msg = el.querySelector('#shopmsg');
+    const b = make('button', `${owned?'Download':'Buy for ₦1,000'} · ${BOOKS[year]} (${year})`, owned?'':'alt');
+    b.type = 'button'; b.style.width = '100%';
+    b.onclick = async()=>{
+      b.disabled = true; msg.textContent = 'Please wait…';
+      try{
+        const r = await call('/functions/v1/payment',{method:'POST',body:{action:owned?'download':'start',year}});
+        if (r.paid) return dashboard('You already own this anthology.');
+        const ok = owned ? r.url?.startsWith(URL_+'/storage/') : r.url?.startsWith('https://checkout.paystack.com/');
+        if (!ok) throw new Error('Unexpected address.');
+        msg.textContent = owned ? 'Your download is starting.' : 'Opening secure payment…';
+        location.assign(r.url);
+      }catch(e){ msg.textContent = e.message; }
+      b.disabled = false;
+    };
+    card.append(b);
+    return card;
+  }
+
+  // one book, opened from the public Anthologies page
+  async function bookPage(year){
+    const box = make('div','','box'), msg = make('p','Loading…'); msg.setAttribute('role','status');
+    box.append(msg);
+    main.replaceChildren(make('h1',BOOKS[year]), box);
     try{
-      const paid = await call('/rest/v1/payments?select=anthology_year&status=eq.success&user_id=eq.'+session.user.id);
-      const mine = new Set(paid.map(p=>p.anthology_year));
-      msg.textContent = '';
-      for (const [year,name] of Object.entries(BOOKS)){
-        const owned = mine.has(+year), item = document.createElement('div');
-        item.className = 'shop-item';
-        if (COVERS[year]) item.innerHTML = `<img class="shop-cover" src="${COVERS[year]}" alt="Cover of ${name}" width="72" height="96">`;
-        else item.innerHTML = '<span aria-hidden="true"></span>';
-        const b = document.createElement('button');
-        b.type = 'button'; if (!owned) b.className = 'alt';
-        b.textContent = `${owned?'Download':'Buy'} · ${name} (${year})`;
-        b.onclick = async()=>{
-          b.disabled = true; msg.textContent = 'Please wait…';
-          try{
-            const r = await call('/functions/v1/payment',{method:'POST',body:{action:owned?'download':'start',year:+year}});
-            if (r.paid) return dashboard('You already own this anthology.');
-            const ok = owned ? r.url?.startsWith(URL_+'/storage/') : r.url?.startsWith('https://checkout.paystack.com/');
-            if (!ok) throw new Error('Unexpected address.');
-            msg.textContent = owned ? 'Your download is starting.' : 'Opening payment…';
-            location.assign(r.url);
-          }catch(e){ msg.textContent = e.message; }
-          b.disabled = false;
-        };
-        item.append(b); el.append(item);
+      const rows = (await payments()).filter(p=>p.anthology_year===year);
+      const owned = rows.some(p=>p.status==='success');
+      msg.textContent = owned ? 'This book is yours. Download it below.' : 'Pay securely with Paystack, then download your copy.';
+      box.append(bookCard(year, owned, msg));
+      const pending = rows.find(p=>p.status==='pending');
+      if (!owned && pending){
+        const c = make('button','I have paid: check again','alt'); c.type = 'button';
+        c.onclick = ()=>verify(pending.reference);
+        box.append(c);
       }
     }catch(e){ msg.textContent = e.message; }
+    const next = make('button','Go to poem submission','alt'); next.type = 'button';
+    next.onclick = ()=>{ store(s=>s.removeItem(KEY_)); dashboard().catch(e=>{msg.textContent = e.message}); };
+    const back = make('a','Back to anthologies'); back.href = 'index.html#/anthologies';
+    box.append(next, make('br'), back);
   }
-  new MutationObserver(shop).observe(main,{childList:true});
-  shop();
+
+  // books shown on the submission screens
+  async function shelf(title){
+    const el = make('div','','box'); el.id = 'shop';
+    const msg = make('p','Loading…'); msg.setAttribute('role','status');
+    el.append(msg);
+    const before = title==='Payment' || title==='Submit your poem';
+    if (title==='Payment'){
+      main.querySelector('.box form')?.remove();
+      const info = main.querySelector('.box p');
+      if (info) info.textContent = 'One ₦1,000 anthology unlocks your poem submission.';
+      main.querySelector('h1').after(el);
+    } else if (before) main.querySelector('h1').after(el);
+    else main.append(el);
+    try{
+      const mine = new Set((await payments()).filter(p=>p.status==='success').map(p=>p.anthology_year));
+      const heading = title==='Payment' ? 'Choose your anthology first' : title==='Submit your poem' ? 'Read before you write' : 'Anthologies';
+      const intro = title==='Payment' ? 'Read poetry from past editions to get an idea of the work NSPP has recognised. Use it as inspiration, then write your own original poem.'
+        : title==='Submit your poem' ? 'Download your book and study it before writing. Your poem must be your own.' : 'Your books are ready to download.';
+      msg.textContent = '';
+      el.prepend(make('h2',heading), make('p',intro));
+      const years = Object.keys(BOOKS).map(Number).filter(y => title!=='Submit your poem' || mine.has(y));
+      if (!years.length) msg.textContent = 'Your earlier payment has no book attached. You can still submit.';
+      for (const y of years) el.append(bookCard(y, mine.has(y), msg));
+    }catch(e){ msg.textContent = e.message; }
+  }
+
+  function render(){
+    const title = main.querySelector('h1')?.textContent, year = wanted();
+    if (year && !session){
+      if ((title==='Sign in' || title==='Create your account') && !main.querySelector('#why')){
+        const n = make('div',`Sign in or create an account to get “${BOOKS[year]}”.`,'note'); n.id = 'why';
+        main.querySelector('h1').after(n);
+      }
+      return;
+    }
+    if (!session) return;
+    const screens = ['Payment','Submit your poem','Submission received','Submissions closed'];
+    if (year && (screens.includes(title) || title==='Complete your profile')) return bookPage(year);
+    if (screens.includes(title) && !main.querySelector('#shop')) shelf(title);
+  }
+  new MutationObserver(render).observe(main,{childList:true});
+  render();
 })();
 </script>
 </body>
