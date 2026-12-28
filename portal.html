@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://*.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data:; connect-src https://*.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Applicant Portal | NSPP</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Source+Sans+3:wght@400;600&display=swap">
 <style>
@@ -90,6 +90,9 @@ textarea[name=poem],.poem{font:20px/1.8 'Cormorant Garamond',Georgia,serif}
 body>main#main:has(.box){max-width:640px;padding:48px 20px 80px}
 main:has(>.box)>h1{text-align:center;font-size:clamp(34px,7vw,46px);margin-bottom:24px}
 .box{padding:32px}
+#shop .shop-item{display:grid;grid-template-columns:72px 1fr;align-items:center;gap:14px;margin:12px 0}
+#shop .shop-cover{width:72px;aspect-ratio:3/4;object-fit:cover;border-radius:4px;border:2px solid #C9A24B}
+#shop .shop-item button{width:100%;margin:0}
 .box form>button{width:100%;margin:4px 0 8px}
 .box h2{font-size:34px}
 
@@ -319,6 +322,7 @@ editProfile = function(){
 /* NSPP anthology shop: paste just above </body> in portal.html */
 (()=>{
   const BOOKS = {2016:'The Sun Will Rise Again',2017:'Mixed History',2018:'Deep Dreams',2019:'Micah',2020:'The House That Built Me',2021:'Portrait of Water'};
+  const COVERS = {2016:'the sun will rise again cover.jpeg',2017:'mixed history cover.jpeg',2018:'deep dreams cover.jpeg',2019:'micah cover.jpeg',2020:'the house that built  me cover.jpeg'};
   const SCREENS = ['Payment','Submit your poem','Submission received','Submissions closed'];
   async function shop(){
     const title = main.querySelector('h1')?.textContent;
@@ -338,8 +342,12 @@ editProfile = function(){
       const mine = new Set(paid.map(p=>p.anthology_year));
       msg.textContent = '';
       for (const [year,name] of Object.entries(BOOKS)){
-        const owned = mine.has(+year), b = document.createElement('button');
-        b.type = 'button'; b.style.width = '100%'; if (!owned) b.className = 'alt';
+        const owned = mine.has(+year), item = document.createElement('div');
+        item.className = 'shop-item';
+        if (COVERS[year]) item.innerHTML = `<img class="shop-cover" src="${COVERS[year]}" alt="Cover of ${name}" width="72" height="96">`;
+        else item.innerHTML = '<span aria-hidden="true"></span>';
+        const b = document.createElement('button');
+        b.type = 'button'; if (!owned) b.className = 'alt';
         b.textContent = `${owned?'Download':'Buy'} · ${name} (${year})`;
         b.onclick = async()=>{
           b.disabled = true; msg.textContent = 'Please wait…';
@@ -353,7 +361,7 @@ editProfile = function(){
           }catch(e){ msg.textContent = e.message; }
           b.disabled = false;
         };
-        el.append(b);
+        item.append(b); el.append(item);
       }
     }catch(e){ msg.textContent = e.message; }
   }

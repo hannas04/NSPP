@@ -293,8 +293,20 @@ const sec = (html,cls='') => `<section class="${cls}"><div class="w">${html}</di
 const empty = (t,p) => `<div class="note"><b>${t}</b><br>${p}</div>`;
 const card = (h,p) => `<div class="card"><h3>${h}</h3><div>${p}</div></div>`;
 const price = a => `₦${Number(a.price).toLocaleString('en-NG')}${a.confirmed?'':' (provisional)'}`;
-const cover = a => safeUrl(a.cover) ? `<img class="cover" src="${safeUrl(a.cover)}" alt="Cover of ${esc(a.title)}" width="300" height="400" loading="lazy">`
-  : `<div class="cover"><b>${esc(a.title)}</b><span>${esc(a.year)} · placeholder cover</span></div>`;
+const LOCAL_COVER = {
+  'The Sun Will Rise Again':'the sun will rise again cover.jpeg',
+  'Mixed History':'mixed history cover.jpeg',
+  'Deep Dreams':'deep dreams cover.jpeg',
+  'Micah':'micah cover.jpeg',
+  'The House That Built Me':'the house that built  me cover.jpeg'
+};
+const cover = a => {
+  const remote = safeUrl(a.cover);
+  const local = LOCAL_COVER[a.title];
+  const src = remote || (local ? esc(local) : '');
+  return src ? `<img class="cover" src="${src}" alt="Cover of ${esc(a.title)}" width="300" height="400" loading="lazy">`
+    : `<div class="cover"><b>${esc(a.title)}</b><span>${esc(a.year)} · placeholder cover</span></div>`;
+};
 const shelf = list => list.length ? `<div class="shelf">${list.map(a=>`<div>${cover(a)}<p><b>${price(a)}</b></p><a class="btn alt full" href="#/anthology/${+a.year}">View anthology</a></div>`).join('')}</div>` : empty('No anthologies yet','Check back soon.');
 const newsCards = list => list.map(n=>card(`<a href="#/article/${encodeURIComponent(n.slug)}">${esc(n.title)}</a>`,`<small>${esc(day(n.date))} · ${esc(n.category)}</small><br>${esc(n.excerpt)}`)).join('');
 function toast(msg){const t=$('#toast');t.textContent=msg;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',5000)}
