@@ -282,5 +282,38 @@ $('#out').onclick=async()=>{try{await call('/auth/v1/logout?scope=local',{method
   }catch(e){signIn(e.message,'bad')}
 })();
 </script>
+<script>
+/* NSPP school and course picker: paste just above </body> in portal.html */
+const COURSES = `Accountancy;Accounting Education;Actuarial Science;Adult Education;Agricultural Economics;Agricultural Engineering;Agricultural Extension;Agricultural Science;Anatomy;Animal Science;Arabic Studies;Architecture;Banking and Finance;Biochemistry;Biology;Biology Education;Biomedical Engineering;Botany;Building;Business Administration;Business Education;Chemical Engineering;Chemistry;Christian Religious Studies;Civil Engineering;Communication Studies;Computer Engineering;Computer Science;Cooperative Economics;Criminology and Security Studies;Crop Science;Cyber Security;Dentistry;Early Childhood Education;Economics;Education and English;Electrical/Electronics Engineering;English and Literary Studies;Environmental Management;Estate Management;Fine and Applied Arts;Fisheries;Food Science and Technology;Forestry;French;Geography;Geology;Guidance and Counselling;Hausa;History and International Studies;Home Economics;Hospitality Management;Human Kinetics;Igbo;Industrial Chemistry;Information Technology;Insurance;International Relations;Islamic Studies;Law;Library and Information Science;Linguistics;Marketing;Mass Communication;Mathematics;Mechanical Engineering;Mechatronics Engineering;Medical Laboratory Science;Medicine and Surgery;Microbiology;Music;Nursing Science;Nutrition and Dietetics;Office Technology and Management;Petroleum Engineering;Pharmacy;Philosophy;Physics;Physiology;Physiotherapy;Political Science;Psychology;Public Administration;Public Health;Quantity Surveying;Radiography;Religious Studies;Science Laboratory Technology;Social Studies;Sociology;Software Engineering;Soil Science;Statistics;Surveying and Geoinformatics;Theatre Arts;Urban and Regional Planning;Veterinary Medicine;Yoruba;Zoology`.split(';');
+
+const baseEditProfile = editProfile;
+editProfile = function(){
+  baseEditProfile();
+  const q = n => main.querySelector(`[name=${n}]`);
+  const type = q('institution_type'), school = q('institution_name'), state = q('state'), course = q('department');
+  if (!type || !school || !course) return;
+  const list = (input,id) => {
+    const d = document.createElement('datalist'); d.id = id; input.after(d);
+    input.setAttribute('list',id); input.setAttribute('autocomplete','off');
+    return items => d.replaceChildren(...items.map(v=>new Option(v,v)));
+  };
+  const setSchools = list(school,'schools');
+  list(course,'courses')(COURSES);
+  school.placeholder = 'Type to search your school';
+  course.placeholder = 'Type to search your course';
+  let rows = [], run = 0;
+  const load = async () => {
+    const me = ++run; rows = []; setSchools([]);
+    if (!type.value) return;
+    try{
+      const r = await call('/rest/v1/institutions?select=name,state&active=is.true&order=name&type=eq.'+encodeURIComponent(type.value));
+      if (me===run){rows = r; setSchools(r.map(x=>x.name))}
+    }catch{ if (me===run) school.placeholder = 'List unavailable. Type your school name'; }
+  };
+  type.addEventListener('change',()=>{school.value=''; if (state) state.value=''; load()});
+  school.addEventListener('input',()=>{const hit = rows.find(x=>x.name===school.value); if (hit && state) state.value = hit.state});
+  load();
+};
+</script>
 </body>
 </html>
