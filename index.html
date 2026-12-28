@@ -1,66 +1,427 @@
 <!doctype html>
 <html lang="en-NG">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NSPP | Nigerian Student Poetry Prize</title>
-<meta name="description" content="The Nigerian Student Poetry Prize, an initiative of Poets in Nigeria, celebrating the literary voices of Nigerian undergraduates.">
-<meta property="og:title" content="Nigerian Student Poetry Prize">
-<meta property="og:description" content="Celebrating the literary voices of Nigerian undergraduates.">
-<meta property="og:type" content="website">
-<meta name="theme-color" content="#173F2F">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data:; connect-src https://*.supabase.co; base-uri 'none'; form-action 'self'">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NSPP | Nigerian Student Poetry Prize</title>
+  <meta name="description" content="The Nigerian Student Poetry Prize, an initiative of Poets in Nigeria, celebrating the literary voices of Nigerian undergraduates.">
+  <meta property="og:title" content="Nigerian Student Poetry Prize">
+  <meta property="og:description" content="Celebrating the literary voices of Nigerian undergraduates.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#173F2F">
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data:; connect-src https://*.supabase.co; base-uri 'none'; form-action 'self'"
+  >
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap"
+  >
 <style>
-:root{--f:#173F2F;--g:#C9A24B;--i:#FAF7EF;--c:#222522;--l:#e4ddc8;--d:#10291f}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font:17px/1.6 'Source Sans 3',system-ui,sans-serif;background:var(--i);color:var(--c)}
-h1,h2,h3,.serif{font-family:'Cormorant Garamond',Georgia,serif;color:var(--f);line-height:1.15}
-h1{font-size:clamp(38px,7vw,60px);margin-bottom:16px}h2{font-size:34px;margin:0 0 16px}h3{font-size:23px;margin-bottom:8px}
-a{color:var(--f)}p{margin-bottom:16px}img{max-width:100%;height:auto}
-:focus-visible{outline:3px solid var(--g);outline-offset:2px}
-.w{max-width:1168px;margin:auto;padding:0 24px}
-header{background:#fff;border-bottom:3px solid var(--g)}
-header .w{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;padding-top:16px;padding-bottom:16px}
-.logo{text-decoration:none;font:700 30px/1 'Cormorant Garamond',Georgia,serif}
-.logo small{display:block;font:12px 'Source Sans 3',sans-serif;color:var(--c)}
-nav{display:flex;gap:16px;align-items:center;flex-wrap:wrap;font-size:15px}
-nav a[aria-current]{font-weight:600;text-decoration-thickness:3px}
-#menu{display:none}
-.btn{display:inline-block;font:600 15px 'Source Sans 3',sans-serif;background:var(--f);color:#fff;border:2px solid var(--f);border-radius:3px;padding:10px 22px;text-decoration:none;cursor:pointer;text-align:center;transition:opacity .2s}
-.btn:hover{opacity:.85}.btn.alt{background:#fff;color:var(--f);border-color:var(--g)}
-.btn:disabled{opacity:.5;cursor:wait}.btn.full{display:block;width:100%;margin-top:16px}
-.row{display:flex;flex-wrap:wrap;gap:16px}
-.hero{background:var(--f);color:#fff;padding:52px 0}.hero h1{color:#fff}.hero p{font-size:20px}
-.kicker{color:var(--g);font-weight:600;font-size:15px!important}
-section{padding:52px 0}.tint{background:#efe9d8}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:16px;margin-bottom:16px}
-.grid.two{grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr))}
-.grid.four{grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))}
-.card,details{background:#fff;border:1px solid var(--l);padding:24px}
-.shelf{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
-.cover{aspect-ratio:3/4;background:var(--f);border:3px solid var(--g);outline:2px solid var(--g);outline-offset:-9px;padding:24px 14px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;color:#fff}
-.cover b{font:600 22px/1.15 'Cormorant Garamond',Georgia,serif}.cover span{font-size:12px}
-img.cover{display:block;width:100%;padding:0;object-fit:cover}
-.split{display:grid;grid-template-columns:minmax(0,320px) 1fr;gap:24px;align-items:start}
-.ph{background:#e4ddc8;min-height:260px;display:grid;place-items:center;margin-bottom:16px}
-label{display:block;font-weight:600;margin-bottom:16px}
-input,select,textarea{display:block;width:100%;font:16px 'Source Sans 3',sans-serif;padding:11px;border:1px solid #8b897f;border-radius:3px;background:#fff;color:var(--c);margin-top:4px}
-.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:16px}
-.note{background:#fbe9c6;border:1px solid #cfb67c;padding:16px;margin-bottom:16px}
-.note.ok{background:#deebdf;border-color:#9dbca1}.note.bad{background:#f7dad4;border-color:#d3a79e}
-details{margin-bottom:16px}summary{cursor:pointer;font-weight:600}details p{margin:16px 0 0}
-.sk{height:130px;background:#ece7d8}
-footer{background:var(--d);color:#fff;padding:52px 0}footer a{color:#fff;margin-right:14px;display:inline-block}
-#toast{position:fixed;left:16px;right:16px;bottom:16px;max-width:520px;margin:auto;background:var(--c);color:#fff;padding:16px;border-radius:4px;display:none}
-.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:#fff;padding:8px}
-@media(max-width:920px){
-#menu{display:inline-block}
-nav{display:none;width:100%;flex-direction:column;align-items:stretch}nav.open{display:flex}
-.shelf{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:600px){.shelf{grid-template-columns:repeat(2,1fr)}.split{grid-template-columns:1fr}section,.hero{padding:40px 0}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+  /* Base reset and document styles */
+  :root {
+    --f: #173F2F;
+    --g: #C9A24B;
+    --i: #FAF7EF;
+    --c: #222522;
+    --l: #e4ddc8;
+    --d: #10291f;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background: var(--i);
+    color: var(--c);
+    font: 17px/1.6 'Source Sans 3', system-ui, sans-serif;
+  }
+
+  h1,
+  h2,
+  h3,
+  .serif {
+    color: var(--f);
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    line-height: 1.15;
+  }
+
+  h1 {
+    margin-bottom: 16px;
+    font-size: clamp(38px, 7vw, 60px);
+  }
+
+  h2 {
+    margin: 0 0 16px;
+    font-size: 34px;
+  }
+
+  h3 {
+    margin-bottom: 8px;
+    font-size: 23px;
+  }
+
+  a {
+    color: var(--f);
+  }
+
+  p {
+    margin-bottom: 16px;
+  }
+
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--g);
+    outline-offset: 2px;
+  }
+
+  /* Layout */
+  .w {
+    max-width: 1168px;
+    margin: auto;
+    padding: 0 24px;
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  /* Header and navigation */
+  header {
+    background: #fff;
+    border-bottom: 3px solid var(--g);
+  }
+
+  header .w {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding-top: 16px;
+    padding-bottom: 16px;
+  }
+
+  .logo {
+    font: 700 30px/1 'Cormorant Garamond', Georgia, serif;
+    text-decoration: none;
+  }
+
+  .logo small {
+    display: block;
+    color: var(--c);
+    font: 12px 'Source Sans 3', sans-serif;
+  }
+
+  nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    font-size: 15px;
+  }
+
+  nav a[aria-current] {
+    font-weight: 600;
+    text-decoration-thickness: 3px;
+  }
+
+  #menu {
+    display: none;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-block;
+    padding: 10px 22px;
+    background: var(--f);
+    border: 2px solid var(--f);
+    border-radius: 3px;
+    color: #fff;
+    cursor: pointer;
+    font: 600 15px 'Source Sans 3', sans-serif;
+    text-align: center;
+    text-decoration: none;
+    transition: opacity .2s;
+  }
+
+  .btn:hover {
+    opacity: .85;
+  }
+
+  .btn.alt {
+    background: #fff;
+    border-color: var(--g);
+    color: var(--f);
+  }
+
+  .btn:disabled {
+    cursor: wait;
+    opacity: .5;
+  }
+
+  .btn.full {
+    display: block;
+    width: 100%;
+    margin-top: 16px;
+  }
+
+  /* Page sections */
+  .hero {
+    padding: 52px 0;
+    background: var(--f);
+    color: #fff;
+  }
+
+  .hero h1 {
+    color: #fff;
+  }
+
+  .hero p {
+    font-size: 20px;
+  }
+
+  .kicker {
+    color: var(--g);
+    font-size: 15px !important;
+    font-weight: 600;
+  }
+
+  section {
+    padding: 52px 0;
+  }
+
+  .tint {
+    background: #efe9d8;
+  }
+
+  /* Cards and grids */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .grid.two {
+    grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));
+  }
+
+  .grid.four {
+    grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+  }
+
+  .card,
+  details {
+    padding: 24px;
+    background: #fff;
+    border: 1px solid var(--l);
+  }
+
+  /* Anthology shelf */
+  .shelf {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 16px;
+  }
+
+  .cover {
+    display: flex;
+    aspect-ratio: 3/4;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 24px 14px;
+    background: var(--f);
+    border: 3px solid var(--g);
+    outline: 2px solid var(--g);
+    outline-offset: -9px;
+    color: #fff;
+    text-align: center;
+  }
+
+  .cover b {
+    font: 600 22px/1.15 'Cormorant Garamond', Georgia, serif;
+  }
+
+  .cover span {
+    font-size: 12px;
+  }
+
+  img.cover {
+    display: block;
+    width: 100%;
+    padding: 0;
+    object-fit: cover;
+  }
+
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 320px) 1fr;
+    align-items: start;
+    gap: 24px;
+  }
+
+  /* Forms and feedback */
+  .ph {
+    display: grid;
+    min-height: 260px;
+    place-items: center;
+    margin-bottom: 16px;
+    background: #e4ddc8;
+  }
+
+  label {
+    display: block;
+    margin-bottom: 16px;
+    font-weight: 600;
+  }
+
+  input,
+  select,
+  textarea {
+    display: block;
+    width: 100%;
+    margin-top: 4px;
+    padding: 11px;
+    background: #fff;
+    border: 1px solid #8b897f;
+    border-radius: 3px;
+    color: var(--c);
+    font: 16px 'Source Sans 3', sans-serif;
+  }
+
+  .filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+    gap: 16px;
+  }
+
+  .note {
+    margin-bottom: 16px;
+    padding: 16px;
+    background: #fbe9c6;
+    border: 1px solid #cfb67c;
+  }
+
+  .note.ok {
+    background: #deebdf;
+    border-color: #9dbca1;
+  }
+
+  .note.bad {
+    background: #f7dad4;
+    border-color: #d3a79e;
+  }
+
+  details {
+    margin-bottom: 16px;
+  }
+
+  summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  details p {
+    margin: 16px 0 0;
+  }
+
+  .sk {
+    height: 130px;
+    background: #ece7d8;
+  }
+
+  /* Footer and utilities */
+  footer {
+    padding: 52px 0;
+    background: var(--d);
+    color: #fff;
+  }
+
+  footer a {
+    display: inline-block;
+    margin-right: 14px;
+    color: #fff;
+  }
+
+  #toast {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    left: 16px;
+    display: none;
+    max-width: 520px;
+    margin: auto;
+    padding: 16px;
+    background: var(--c);
+    border-radius: 4px;
+    color: #fff;
+  }
+
+  .skip {
+    position: absolute;
+    left: -999px;
+  }
+
+  .skip:focus {
+    left: 8px;
+    top: 8px;
+    padding: 8px;
+    background: #fff;
+  }
+
+  /* Responsive */
+  @media (max-width: 920px) {
+    #menu {
+      display: inline-block;
+    }
+
+    nav {
+      display: none;
+      width: 100%;
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    nav.open {
+      display: flex;
+    }
+
+    .shelf {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (max-width: 600px) {
+    .shelf {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .split {
+      grid-template-columns: 1fr;
+    }
+
+    section,
+    .hero {
+      padding: 40px 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition: none !important;
+    }
+  }
 </style>
 <style>
 /* NSPP new look */
@@ -183,14 +544,44 @@ footer a{text-decoration:none;opacity:.8;padding:4px 0}footer a:hover{opacity:1;
 </style>
 </head>
 <body>
-<a class="skip" href="#main" onclick="event.preventDefault();document.getElementById('main').focus()">Skip to content</a>
-<header><div class="w">
-<a class="logo" href="#/home">NSPP<small>An initiative of Poets in Nigeria (PIN)</small></a>
-<button id="menu" class="btn alt" aria-expanded="false" aria-controls="nav">Menu</button>
-<nav id="nav" aria-label="Main"></nav>
-</div></header>
-<main id="main" tabindex="-1"><noscript><div class="w"><p>Please turn on JavaScript to view this website.</p></div></noscript></main>
-<footer><div class="w" id="foot"></div></footer>
+<a
+  class="skip"
+  href="#main"
+  onclick="event.preventDefault();document.getElementById('main').focus()"
+>
+  Skip to content
+</a>
+
+<header>
+  <div class="w">
+    <a class="logo" href="#/home">
+      NSPP
+      <small>An initiative of Poets in Nigeria (PIN)</small>
+    </a>
+    <button
+      id="menu"
+      class="btn alt"
+      aria-expanded="false"
+      aria-controls="nav"
+    >
+      Menu
+    </button>
+    <nav id="nav" aria-label="Main"></nav>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+  <noscript>
+    <div class="w">
+      <p>Please turn on JavaScript to view this website.</p>
+    </div>
+  </noscript>
+</main>
+
+<footer>
+  <div class="w" id="foot"></div>
+</footer>
+
 <div id="toast" role="status"></div>
 
 <script>
@@ -479,111 +870,3 @@ addEventListener('offline',()=>toast('You are offline. Some information may be o
 })();
 </script>
 
-<!--
-=================================================================
-BACKEND SETUP. Copy these parts into Supabase, then DELETE this
-whole comment before the site goes live.
-=================================================================
-STEP 1: SQL Editor, run everything in PART A, B and C.
-
----- PART A: schema ----
-create type pub as enum ('draft','published');
-create table institutions(id bigint generated always as identity primary key, name text not null unique, type text, state text, country text default 'Nigeria', created_at timestamptz default now());
-create table editions(id bigint generated always as identity primary key, year int not null unique check(year>=2016), anthology_title text, note text, call_info text, prize_info text, judges text, shortlist text, event_info text, status pub not null default 'draft', created_at timestamptz default now());
-create table winners(id bigint generated always as identity primary key, edition_id bigint not null references editions on delete cascade, institution_id bigint references institutions, position int not null check(position>0), poet_name text not null, poem_title text, unique(edition_id,position));
-create table news_categories(id bigint generated always as identity primary key, name text not null unique);
-create table news_articles(id bigint generated always as identity primary key, slug text not null unique, title text not null, excerpt text, body text, image_url text, author text, category_id bigint not null references news_categories, featured boolean not null default false, status pub not null default 'draft', published_at timestamptz not null default now(), created_at timestamptz default now());
-create index on news_articles(status,published_at desc);
-create index on news_articles(category_id);
-create extension if not exists pg_trgm;
-create index on news_articles using gin(title gin_trgm_ops);
-create table board_members(id bigint generated always as identity primary key, slug text not null unique, name text not null, role text, intro text, bio text, achievements text, external_url text, photo_url text, sort_order int default 0, status pub not null default 'draft');
-create table anthologies(id bigint generated always as identity primary key, year int not null unique references editions(year), title text not null, description text, price_ngn int not null check(price_ngn>=0), price_confirmed boolean not null default false, cover_url text, status pub not null default 'draft');
-create table site_settings(key text primary key, value text not null);
-create table contact_messages(id bigint generated always as identity primary key, name text not null check(char_length(name) between 2 and 100), email text not null check(char_length(email)<=150), message text not null check(char_length(message) between 10 and 2000), ip_hash text not null, created_at timestamptz not null default now());
-create index on contact_messages(ip_hash,created_at);
-
----- PART B: row level security (visitors can only read) ----
-alter table institutions enable row level security;
-alter table editions enable row level security;
-alter table winners enable row level security;
-alter table news_categories enable row level security;
-alter table news_articles enable row level security;
-alter table board_members enable row level security;
-alter table anthologies enable row level security;
-alter table site_settings enable row level security;
-alter table contact_messages enable row level security;  -- no policy: visitors get no access
-create policy r on institutions for select using (true);
-create policy r on news_categories for select using (true);
-create policy r on site_settings for select using (true); -- never put secrets in this table
-create policy r on editions for select using (status='published');
-create policy r on winners for select using (exists(select 1 from editions e where e.id=edition_id and e.status='published'));
-create policy r on news_articles for select using (status='published' and published_at<=now());
-create policy r on board_members for select using (status='published');
-create policy r on anthologies for select using (status='published');
-grant select on institutions,editions,winners,news_categories,news_articles,board_members,anthologies,site_settings to anon,authenticated;
-revoke insert,update,delete on institutions,editions,winners,news_categories,news_articles,board_members,anthologies,site_settings from anon,authenticated;
-revoke all on contact_messages from anon,authenticated;
-grant select,insert on contact_messages to service_role;
-
----- PART C: SAMPLE data from the design PDF. Verify before launch ----
-insert into editions(year,anthology_title,status) values
-(2016,'The Sun Will Rise Again','published'),(2017,'Mixed History','published'),(2018,'Deep Dreams','published'),
-(2019,'Micah','published'),(2020,'The House That Built Me','published'),(2021,'Portrait of Water','published');
-insert into editions(year,note,status) values (2022,'[Edition status to be confirmed by PIN]','published');
-insert into institutions(name) values ('University of Benin'),('Ebonyi State University'),('Benue State University');
-insert into winners(edition_id,institution_id,position,poet_name,poem_title)
-select e.id,i.id,v.p,v.n,v.t from (values
-(2016,1,'Noah Oladele',null,null),(2017,1,'Bakre Fadil Adedamola',null,null),
-(2018,1,'Godstime Tamunofiri Iberiyenari',null,null),(2019,1,'Ogugua Micah Okoye',null,null),
-(2020,1,'Okwubi Godwin Adah','The House That Built Me','University of Benin'),
-(2020,2,'Samson Abanni','Nonso','Ebonyi State University'),
-(2020,3,'Biachi Ndidi Anointing','We Bear Sadness in Our Name','Benue State University'),
-(2021,1,'Samuel A. Adeyemi',null,null)) v(y,p,n,t,inst)
-join editions e on e.year=v.y left join institutions i on i.name=v.inst;
-insert into anthologies(year,title,price_ngn,status) select year,anthology_title,1000,'published' from editions where anthology_title is not null;
-insert into news_categories(name) values ('Calls'),('Results'),('Interviews'),('Features');
-insert into news_articles(slug,title,excerpt,body,category_id,featured,status)
-select 'call-opens','Call opens 15 January','[Sample] Read the guidelines before you submit.','The call for submissions opens on 15 January 2027. Eligibility, deadline and fee: [to be confirmed].',id,true,'published' from news_categories where name='Calls';
-insert into board_members(slug,name,role,intro,status)
-select 'member-'||n,'[Full name]','[Official role]','[Short introduction]','published' from generate_series(1,6) n;
-
-STEP 2: Edge Functions, create a function named "contact" with this code.
-Add a secret HASH_SALT (any long random text).
-
-import { createClient } from "npm:@supabase/supabase-js@2";
-const cors = { "Access-Control-Allow-Origin": "https://YOUR-DOMAIN", "Access-Control-Allow-Headers": "authorization, apikey, content-type" };
-const reply = (status: number) => new Response(null, { status, headers: cors });
-Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return reply(204);
-  if (req.method !== "POST") return reply(405);
-  try {
-    const d = await req.json();
-    if (d.website) return reply(200); // honeypot caught a bot
-    const name = String(d.name ?? "").trim(), email = String(d.email ?? "").trim(), message = String(d.message ?? "").trim();
-    if (name.length < 2 || name.length > 100 || email.length > 150 || !/^\S+@\S+\.\S+$/.test(email) || message.length < 10 || message.length > 2000) return reply(400);
-    const ip = req.headers.get("x-forwarded-for")?.split(",")[0] ?? "unknown";
-    const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip + Deno.env.get("HASH_SALT")));
-    const ip_hash = Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, "0")).join("");
-    const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-    const hourAgo = new Date(Date.now() - 3600000).toISOString();
-    const mine = await db.from("contact_messages").select("id", { count: "exact", head: true }).eq("ip_hash", ip_hash).gte("created_at", hourAgo);
-    const all = await db.from("contact_messages").select("id", { count: "exact", head: true }).gte("created_at", hourAgo);
-    if (mine.error || all.error) return reply(500);
-    if ((mine.count ?? 0) >= 5 || (all.count ?? 0) >= 200) return reply(429);
-    const { error } = await db.from("contact_messages").insert({ name, email, message, ip_hash });
-    return reply(error ? 500 : 200);
-  } catch { return reply(400); }
-});
-
-STEP 3: In CFG at the top of the script, paste your Project URL and anon key.
-STEP 4: Put your real domain in the function above. Upload this file as index.html
-to Netlify, Vercel or Cloudflare Pages.
-
-SECURITY CHECKLIST
-[ ] RLS is on for every table   [ ] No service_role key in this file
-[ ] This comment is deleted     [ ] Supabase account has 2-factor login
-[ ] Legal wording and all sample content approved by PIN
--->
-</body>
-</html>

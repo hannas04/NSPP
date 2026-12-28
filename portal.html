@@ -1,125 +1,383 @@
 <!doctype html>
 <html lang="en-NG">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex">
-<meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data:; connect-src https://*.supabase.co; base-uri 'none'; form-action 'none'">
-<title>Applicant Portal | NSPP</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Source+Sans+3:wght@400;600&display=swap">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data:; connect-src https://*.supabase.co; base-uri 'none'; form-action 'none'"
+  >
+  <title>Applicant Portal | NSPP</title>
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Source+Sans+3:wght@400;600&display=swap"
+  >
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font:17px/1.6 'Source Sans 3',system-ui,sans-serif;background:#FAF7EF;color:#222522}
-h1,h2,.logo{font-family:'Cormorant Garamond',Georgia,serif;color:#173F2F;line-height:1.15;margin-bottom:16px}
-header{background:#fff;border-bottom:3px solid #C9A24B;padding:16px 24px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px}
-.logo{font-size:28px;font-weight:700;margin:0;text-decoration:none}
-a{color:#173F2F}
-main{max-width:680px;margin:auto;padding:24px 16px 52px}
-.box{background:#fff;border:1px solid #e4ddc8;padding:24px;margin-bottom:16px}
-label{display:block;font-weight:600;margin-bottom:16px}
-input,select,textarea{display:block;width:100%;font:16px 'Source Sans 3',sans-serif;padding:11px;border:1px solid #8b897f;border-radius:3px;background:#fff;margin-top:4px}
-input[type=checkbox]{display:inline;width:auto;margin-right:8px}
-button{font:600 15px 'Source Sans 3',sans-serif;background:#173F2F;color:#fff;border:2px solid #173F2F;border-radius:3px;padding:10px 22px;cursor:pointer;margin:0 8px 8px 0}
-button.alt{background:#fff;color:#173F2F;border-color:#C9A24B}button:disabled{opacity:.5}
-.note{background:#fbe9c6;border:1px solid #cfb67c;padding:12px 16px;margin-bottom:16px}
-.ok{background:#deebdf;border-color:#9dbca1}.bad{background:#f7dad4;border-color:#d3a79e}
-.poem{white-space:pre-wrap;margin:16px 0}
-:focus-visible{outline:3px solid #C9A24B}
+  /* Base reset and document styles */
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background: #FAF7EF;
+    color: #222522;
+    font: 17px/1.6 'Source Sans 3', system-ui, sans-serif;
+  }
+
+  h1,
+  h2,
+  .logo {
+    margin-bottom: 16px;
+    color: #173F2F;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    line-height: 1.15;
+  }
+
+  a {
+    color: #173F2F;
+  }
+
+  main {
+    max-width: 680px;
+    margin: auto;
+    padding: 24px 16px 52px;
+  }
+
+  /* Header */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 16px 24px;
+    background: #fff;
+    border-bottom: 3px solid #C9A24B;
+  }
+
+  .logo {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  /* Cards and messages */
+  .box {
+    margin-bottom: 16px;
+    padding: 24px;
+    background: #fff;
+    border: 1px solid #e4ddc8;
+  }
+
+  .note {
+    margin-bottom: 16px;
+    padding: 12px 16px;
+    background: #fbe9c6;
+    border: 1px solid #cfb67c;
+  }
+
+  .note.ok,
+  .ok {
+    background: #deebdf;
+    border-color: #9dbca1;
+  }
+
+  .note.bad,
+  .bad {
+    background: #f7dad4;
+    border-color: #d3a79e;
+  }
+
+  /* Forms */
+  label {
+    display: block;
+    margin-bottom: 16px;
+    font-weight: 600;
+  }
+
+  input,
+  select,
+  textarea {
+    display: block;
+    width: 100%;
+    margin-top: 4px;
+    padding: 11px;
+    background: #fff;
+    border: 1px solid #8b897f;
+    border-radius: 3px;
+    color: #222522;
+    font: 16px 'Source Sans 3', sans-serif;
+  }
+
+  input[type='checkbox'] {
+    display: inline;
+    width: auto;
+    margin-right: 8px;
+  }
+
+  button {
+    margin: 0 8px 8px 0;
+    padding: 10px 22px;
+    background: #173F2F;
+    border: 2px solid #173F2F;
+    border-radius: 3px;
+    color: #fff;
+    cursor: pointer;
+    font: 600 15px 'Source Sans 3', sans-serif;
+  }
+
+  button.alt {
+    background: #fff;
+    border-color: #C9A24B;
+    color: #173F2F;
+  }
+
+  button:disabled {
+    opacity: 0.5;
+  }
+
+  .poem {
+    margin: 16px 0;
+    white-space: pre-wrap;
+  }
+
+  :focus-visible {
+    outline: 3px solid #C9A24B;
+  }
 </style>
 <style>
-/* NSPP new look */
-:root{--fo:#173F2F;--go:#C9A24B;--iv:#FAF7EF;--ch:#222522;--ln:#ebe5d5;--sh:0 1px 2px rgba(23,63,47,.04),0 10px 30px rgba(23,63,47,.07)}
-html{scroll-behavior:smooth}
-body{background:var(--iv);color:var(--ch);line-height:1.65;-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
-h1,h2,h3{letter-spacing:-.01em;text-wrap:balance}
+  /* NSPP design system */
+  :root {
+    --fo: #173F2F;
+    --go: #C9A24B;
+    --iv: #FAF7EF;
+    --ch: #222522;
+    --ln: #ebe5d5;
+    --sh: 0 1px 2px rgba(23,63,47,.04),
+          0 10px 30px rgba(23,63,47,.07);
+  }
 
-/* header */
-header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--ln)}
-header .w{padding-top:12px;padding-bottom:12px}
-header:has(>.logo){padding:12px max(20px,calc((100% - 1120px)/2));align-items:center}
-.logo small{letter-spacing:.02em;opacity:.7;margin-top:2px}
-nav{gap:4px}
-nav a:not(.btn){text-decoration:none;padding:8px 12px;border-radius:99px;transition:background .2s}
-nav a:not(.btn):hover,nav a[aria-current]:not(.btn){background:#eef2ec}
-nav .btn{margin-left:8px}
+  html {
+    scroll-behavior: smooth;
+  }
 
-/* buttons */
-.btn,main button{font:600 15px 'Source Sans 3',system-ui,sans-serif;min-height:46px;padding:11px 24px;border-radius:99px;border:1.5px solid var(--fo);cursor:pointer;transition:transform .2s,box-shadow .2s,opacity .2s}
-main button{background:var(--fo);color:#fff;margin:0 8px 10px 0}
-.btn.alt,main button.alt{background:transparent;color:var(--fo);border-color:#d8cfb6}
-.btn:hover,main button:hover:not(:disabled){opacity:1;transform:translateY(-2px);box-shadow:0 8px 20px rgba(23,63,47,.16)}
-main button:disabled{opacity:.5;transform:none}
+  body {
+    background: var(--iv);
+    color: var(--ch);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    overflow-wrap: break-word;
+  }
 
-/* hero */
-.hero{padding:96px 0;background:radial-gradient(circle at 85% 15%,rgba(201,162,75,.28),transparent 45%),linear-gradient(150deg,#1c4b38,#0f2a20)}
-.hero h1{font-size:clamp(42px,8vw,76px);max-width:14ch;line-height:1.05}
-.hero p{max-width:54ch;opacity:.92}
-.hero .kicker{opacity:1;letter-spacing:.06em}
-.hero .row{gap:12px;margin-top:28px}
-.hero .btn.alt{color:#fff;border-color:rgba(255,255,255,.4)}
-.hero .row .btn:first-child{background:var(--go);border-color:var(--go);color:#10291f}
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -.01em;
+    text-wrap: balance;
+  }
 
-/* content */
-section{padding:72px 0}.tint{background:#f2eddf}
-.grid{gap:20px}
-.card,details,.box{background:#fff;border:1px solid var(--ln);border-radius:18px;box-shadow:var(--sh)}
-.card{transition:transform .2s,border-color .2s}
-.card:has(a):hover{transform:translateY(-4px);border-color:var(--go)}
-.grid.four .card h3{font-size:30px}
-summary{padding:2px 0}
-.shelf{gap:20px}
-.cover{border:0;border-radius:6px 14px 14px 6px;outline:1px solid rgba(201,162,75,.7);outline-offset:-10px;background:linear-gradient(90deg,#0f2a20 0 7px,#1c4b38 8px,#173F2F);box-shadow:var(--sh);transition:transform .25s}
-.shelf>div:hover .cover{transform:translateY(-6px) rotate(-1deg)}
-.shelf .btn{padding:8px 10px}
-.ph,.sk{border-radius:18px}
-.sk{animation:pulse 1.2s ease-in-out infinite alternate}
-@keyframes pulse{to{opacity:.45}}
+  /* Header */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(255,255,255,.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--ln);
+  }
 
-/* forms */
-label{font-size:15px}
-input:not([type=checkbox]),select,textarea{font-size:16px;padding:13px 15px;border:1.5px solid #ddd6c3;border-radius:12px;background:#fff;transition:border-color .2s,box-shadow .2s}
-input:focus,select:focus,textarea:focus{outline:0;border-color:var(--fo);box-shadow:0 0 0 4px rgba(23,63,47,.12)}
-input[type=checkbox]{width:18px;height:18px;accent-color:var(--fo);vertical-align:-3px;margin-right:10px}
-textarea{resize:vertical}
-textarea[name=poem],.poem{font:20px/1.8 'Cormorant Garamond',Georgia,serif}
-.poem{white-space:pre-wrap}
-.note{border-radius:12px}
+  header:has(>.logo) {
+    align-items: center;
+    padding: 12px max(20px, calc((100% - 1120px)/2));
+  }
 
-/* portal */
-body>main#main:has(.box){max-width:640px;padding:48px 20px 80px}
-main:has(>.box)>h1{text-align:center;font-size:clamp(34px,7vw,46px);margin-bottom:24px}
-.box{padding:32px}
-#shop .shop-item{display:grid;grid-template-columns:72px 1fr;align-items:center;gap:14px;margin:12px 0}
-#shop .shop-cover{width:72px;aspect-ratio:3/4;object-fit:cover;border-radius:4px;border:2px solid #C9A24B}
-#shop .shop-item button{width:100%;margin:0}
-.box form>button{width:100%;margin:4px 0 8px}
-.box h2{font-size:34px}
+  .logo small {
+    margin-top: 2px;
+    opacity: .7;
+    letter-spacing: .02em;
+  }
 
-footer{padding:64px 0 40px}
-footer a{text-decoration:none;opacity:.8;padding:4px 0}footer a:hover{opacity:1;text-decoration:underline}
+  /* Shared buttons */
+  .btn,
+  main button {
+    min-height: 46px;
+    padding: 11px 24px;
+    border: 1.5px solid var(--fo);
+    border-radius: 99px;
+    cursor: pointer;
+    font: 600 15px 'Source Sans 3', system-ui, sans-serif;
+    transition: transform .2s, box-shadow .2s, opacity .2s;
+  }
 
-@media(max-width:920px){
-  nav.open{padding:8px 0;max-height:75vh;overflow:auto}
-  nav .btn{margin:8px 0 0}
-  nav a:not(.btn){padding:12px 16px}
-}
-@media(max-width:600px){
-  body{font-size:16px}
-  section{padding:48px 0}.hero{padding:60px 0}
-  .w{padding:0 20px}
-  .hero .row{flex-direction:column}
-  .grid.four{grid-template-columns:1fr 1fr;gap:12px}
-  .grid.four .card{padding:16px}
-  .shelf{gap:14px}
-  .box{padding:22px 18px}
-  h2{font-size:29px}
-}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+  main button {
+    margin: 0 8px 10px 0;
+    background: var(--fo);
+    color: #fff;
+  }
+
+  .btn.alt,
+  main button.alt {
+    background: transparent;
+    border-color: #d8cfb6;
+    color: var(--fo);
+  }
+
+  .btn:hover,
+  main button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(23,63,47,.16);
+    opacity: 1;
+  }
+
+  main button:disabled {
+    transform: none;
+    opacity: .5;
+  }
+
+  /* Forms */
+  label {
+    font-size: 15px;
+  }
+
+  input:not([type='checkbox']),
+  select,
+  textarea {
+    padding: 13px 15px;
+    background: #fff;
+    border: 1.5px solid #ddd6c3;
+    border-radius: 12px;
+    font-size: 16px;
+    transition: border-color .2s, box-shadow .2s;
+  }
+
+  input:focus,
+  select:focus,
+  textarea:focus {
+    outline: 0;
+    border-color: var(--fo);
+    box-shadow: 0 0 0 4px rgba(23,63,47,.12);
+  }
+
+  input[type='checkbox'] {
+    width: 18px;
+    height: 18px;
+    margin-right: 10px;
+    accent-color: var(--fo);
+    vertical-align: -3px;
+  }
+
+  textarea {
+    resize: vertical;
+  }
+
+  textarea[name='poem'],
+  .poem {
+    font: 20px/1.8 'Cormorant Garamond', Georgia, serif;
+  }
+
+  .poem {
+    white-space: pre-wrap;
+  }
+
+  .note {
+    border-radius: 12px;
+  }
+
+  /* Portal */
+  body > main#main:has(.box) {
+    max-width: 640px;
+    padding: 48px 20px 80px;
+  }
+
+  main:has(>.box) > h1 {
+    margin-bottom: 24px;
+    font-size: clamp(34px, 7vw, 46px);
+    text-align: center;
+  }
+
+  .box {
+    padding: 32px;
+  }
+
+  .box form > button {
+    width: 100%;
+    margin: 4px 0 8px;
+  }
+
+  .box h2 {
+    font-size: 34px;
+  }
+
+  /* Anthology shop */
+  #shop .shop-item {
+    display: grid;
+    grid-template-columns: 72px 1fr;
+    align-items: center;
+    gap: 14px;
+    margin: 12px 0;
+  }
+
+  #shop .shop-cover {
+    width: 72px;
+    aspect-ratio: 3/4;
+    object-fit: cover;
+    border: 2px solid #C9A24B;
+    border-radius: 4px;
+  }
+
+  #shop .shop-item button {
+    width: 100%;
+    margin: 0;
+  }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    body {
+      font-size: 16px;
+    }
+
+    body > main#main:has(.box) {
+      padding: 32px 16px 64px;
+    }
+
+    .box {
+      padding: 22px 18px;
+    }
+
+    h2 {
+      font-size: 29px;
+    }
+
+    #shop .shop-item {
+      grid-template-columns: 64px 1fr;
+      gap: 10px;
+    }
+
+    #shop .shop-cover {
+      width: 64px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      animation: none !important;
+      scroll-behavior: auto !important;
+      transition: none !important;
+    }
+  }
 </style>
 </head>
 <body>
-<header><a class="logo" href="index.html">NSPP</a><button class="alt" id="out" hidden>Sign out</button></header>
+<header>
+  <a class="logo" href="index.html">NSPP</a>
+  <button class="alt" id="out" hidden>Sign out</button>
+</header>
 <main id="main">Loading…</main>
 <script>
 'use strict';
