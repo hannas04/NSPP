@@ -315,5 +315,51 @@ editProfile = function(){
   load();
 };
 </script>
+<script>
+/* NSPP anthology shop: paste just above </body> in portal.html */
+(()=>{
+  const BOOKS = {2016:'The Sun Will Rise Again',2017:'Mixed History',2018:'Deep Dreams',2019:'Micah',2020:'The House That Built Me',2021:'Portrait of Water'};
+  const SCREENS = ['Payment','Submit your poem','Submission received','Submissions closed'];
+  async function shop(){
+    const title = main.querySelector('h1')?.textContent;
+    if (!session || !SCREENS.includes(title) || main.querySelector('#shop')) return;
+    if (title==='Payment'){
+      const form = main.querySelector('.box form'), info = main.querySelector('.box p');
+      form?.remove();
+      if (info) info.textContent = 'Buy one anthology of your choice below to unlock your poem submission.';
+    }
+    const el = document.createElement('div');
+    el.id = 'shop'; el.className = 'box';
+    el.innerHTML = '<h2>Anthologies</h2><p id="shopmsg" role="status">Loading…</p>';
+    main.append(el);
+    const msg = el.querySelector('#shopmsg');
+    try{
+      const paid = await call('/rest/v1/payments?select=anthology_year&status=eq.success&user_id=eq.'+session.user.id);
+      const mine = new Set(paid.map(p=>p.anthology_year));
+      msg.textContent = '';
+      for (const [year,name] of Object.entries(BOOKS)){
+        const owned = mine.has(+year), b = document.createElement('button');
+        b.type = 'button'; b.style.width = '100%'; if (!owned) b.className = 'alt';
+        b.textContent = `${owned?'Download':'Buy'} · ${name} (${year})`;
+        b.onclick = async()=>{
+          b.disabled = true; msg.textContent = 'Please wait…';
+          try{
+            const r = await call('/functions/v1/payment',{method:'POST',body:{action:owned?'download':'start',year:+year}});
+            if (r.paid) return dashboard('You already own this anthology.');
+            const ok = owned ? r.url?.startsWith(URL_+'/storage/') : r.url?.startsWith('https://checkout.paystack.com/');
+            if (!ok) throw new Error('Unexpected address.');
+            msg.textContent = owned ? 'Your download is starting.' : 'Opening payment…';
+            location.assign(r.url);
+          }catch(e){ msg.textContent = e.message; }
+          b.disabled = false;
+        };
+        el.append(b);
+      }
+    }catch(e){ msg.textContent = e.message; }
+  }
+  new MutationObserver(shop).observe(main,{childList:true});
+  shop();
+})();
+</script>
 </body>
 </html>
