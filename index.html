@@ -400,8 +400,8 @@ async anthologies(){
 async anthology(id){
   const all = await get('anthologies'), a = all.find(x=>x.year==id);
   if (!a) return null;
-  setTimeout(()=>$('#buy').onclick=()=>{$('#buymsg').hidden=false});
-  return sec(`<div class="split"><div>${cover(a)}</div><div><h1>${esc(a.title)}</h1><p>${+a.year} NSPP anthology</p>${paras(a.description||'[Approved description and publication details]')}<h2>${price(a)}</h2><button class="btn full" id="buy">Buy anthology</button><div id="buymsg" class="note" role="status" hidden style="margin-top:16px">Online purchase is not open yet. No payment has been taken.</div><p style="margin-top:16px">Digital edition: [file format]. After verified payment, download from your account or an expiring link sent by email.</p></div></div><h2 style="margin-top:52px">Related anthologies</h2>${shelf(all.filter(x=>x.year!=a.year).slice(0,3))}`);
+  
+  return sec(`<div class="split"><div>${cover(a)}</div><div><h1>${esc(a.title)}</h1><p>${+a.year} NSPP anthology</p>${paras(a.description||'[Approved description and publication details]')}<h2>${price(a)}</h2><a class="btn full" href="portal.html">Buy anthology</a><p style="margin-top:16px">Digital edition: [file format]. After verified payment, download from your account or an expiring link sent by email.</p></div></div><h2 style="margin-top:52px">Related anthologies</h2>${shelf(all.filter(x=>x.year!=a.year).slice(0,3))}`);
 },
 faqs(){
   setTimeout(bindContact);
