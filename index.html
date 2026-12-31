@@ -9,6 +9,7 @@
   <meta property="og:description" content="Celebrating the literary voices of Nigerian undergraduates.">
   <meta property="og:type" content="website">
   <meta name="theme-color" content="#173F2F">
+  <link rel="preload" as="image" href="hero.jpg">
   <meta
     http-equiv="Content-Security-Policy"
     content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data:; connect-src https://*.supabase.co; base-uri 'none'; form-action 'self'"
@@ -635,21 +636,26 @@ const store = {
 };
 let stale = false;
 const pause = ms => new Promise(r=>setTimeout(r,ms));
-
-async function rest(query){
-  const key = 'nspp1:'+query, hit = store.get(key);
-  if (hit && Date.now()-hit.t < 6e5) return hit.d;            // fresh for 10 minutes
-  for (let i=0;i<3;i++){
-    const ac = new AbortController(), timer = setTimeout(()=>ac.abort(),12000);
+async function fetchRows(query,key){
+  for (let i=0;i<2;i++){
+    const ac = new AbortController(), timer = setTimeout(()=>ac.abort(),8000);
     try{
       const r = await fetch(`${CFG.SUPABASE_URL}/rest/v1/${query}`,{signal:ac.signal,headers:{apikey:CFG.SUPABASE_ANON_KEY,Authorization:'Bearer '+CFG.SUPABASE_ANON_KEY}});
       if (r.ok){const d = await r.json(); store.set(key,{t:Date.now(),d}); return d}
-      if (r.status<500 && r.status!==429) break;              // do not retry our own mistakes
+      if (r.status<500 && r.status!==429) break;
     }catch{} finally{clearTimeout(timer)}
-    if (i<2) await pause(800*2**i);
+    if (i<1) await pause(800);
   }
-  if (hit){stale = true; return hit.d}
   throw new Error('offline');
+}
+async function rest(query){
+  const key = 'nspp1:'+query, hit = store.get(key);
+  if (!hit) return fetchRows(query,key);
+  const age = Date.now()-hit.t;
+  if (age < 6e5) return hit.d;
+  const update = fetchRows(query,key);
+  if (age < 864e5){update.catch(()=>{}); return hit.d}
+  return update.catch(()=>{stale=true; return hit.d});
 }
 
 const Q = {
@@ -706,7 +712,7 @@ function toast(msg){const t=$('#toast');t.textContent=msg;t.style.display='block
 /* ========== 5. PAGES ========== */
 const pages = {
 async home(){
-  const [a,n] = await Promise.all([get('anthologies'),news()]);
+  const [a,n] = await Promise.all([get('anthologies').catch(()=>SEED.anthologies), news().catch(()=>[])]);
   return hero(`NSPP 2027 · ${esc(CFG.prize)} total cash prize`,'A New Chapter Begins.','Celebrating the creativity, imagination and literary voices of Nigerian undergraduates.',
     `<div class="row"><a class="btn alt" href="portal.html">Submit a Poem</a><a class="btn alt" href="#/archive">Explore the Archive</a><a class="btn alt" href="#/anthologies">Browse Anthologies</a></div>`)
   + sec(`<h2>About the Prize</h2><p>Established in 2016 at the University of Ibadan, NSPP stimulates creativity and critical thinking and gives student poets a platform for recognition and publication. <a href="#/about">Read our story →</a></p><div class="grid four">${[['2016','Established'],['About 3,500','Entries, reported 2022'],['100+','Tertiary institutions'],['6 · 541','Anthologies · poems']].map(s=>card(...s)).join('')}</div>`)

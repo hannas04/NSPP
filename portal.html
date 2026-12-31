@@ -392,14 +392,43 @@ let session = null, profile = null;
 try{session = JSON.parse(sessionStorage.getItem('nspp'))}catch{}
 function keep(s){session=s;$('#out').hidden=!s;try{s?sessionStorage.setItem('nspp',JSON.stringify(s)):sessionStorage.removeItem('nspp')}catch{}}
 
+// async function call(path,{method='GET',body,headers={}}={},retried){
+//   const r = await fetch(URL_+path,{method,signal:AbortSignal.timeout(30000),
+//     headers:{apikey:KEY,Authorization:'Bearer '+(session?session.access_token:KEY),'Content-Type':'application/json',...headers},body:body&&JSON.stringify(body)});
+//   if (r.status===401 && session?.refresh_token && !retried){
+//     const n = await fetch(URL_+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:session.refresh_token})});
+//     if (n.ok){keep(await n.json()); return call(path,{method,body,headers},true)}
+//     keep(null); throw new Error('Your session ended. Reload and sign in again.');
+//   }
+//   const data = await r.json().catch(()=>null);
+//   if (!r.ok) throw new Error(data?.error_description || data?.msg || data?.error || data?.message || 'Request failed. Try again.');
+//   return data;
+// }
+
+let refreshing = null;
+function refresh(){
+  refreshing ||= fetch(URL_+'/auth/v1/token?grant_type=refresh_token',{method:'POST',signal:AbortSignal.timeout(15000),
+    headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:session.refresh_token})})
+    .then(async r=>{
+      if (r.ok){keep(await r.json()); return true}
+      if ([400,401,403].includes(r.status)){keep(null); return false}
+      throw new Error('The server is busy. Please try again.');
+    })
+    .finally(()=>refreshing=null);
+  return refreshing;
+}
+
 async function call(path,{method='GET',body,headers={}}={},retried){
-  const r = await fetch(URL_+path,{method,signal:AbortSignal.timeout(30000),
-    headers:{apikey:KEY,Authorization:'Bearer '+(session?session.access_token:KEY),'Content-Type':'application/json',...headers},body:body&&JSON.stringify(body)});
+  let r;
+  try{
+    r = await fetch(URL_+path,{method,signal:AbortSignal.timeout(30000),
+      headers:{apikey:KEY,Authorization:'Bearer '+(session?session.access_token:KEY),'Content-Type':'application/json',...headers},body:body&&JSON.stringify(body)});
+  }catch{throw new Error('We could not reach the server. Check your connection, then reload the page before trying again.')}
   if (r.status===401 && session?.refresh_token && !retried){
-    const n = await fetch(URL_+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:session.refresh_token})});
-    if (n.ok){keep(await n.json()); return call(path,{method,body,headers},true)}
-    keep(null); throw new Error('Your session ended. Reload and sign in again.');
+    if (await refresh()) return call(path,{method,body,headers},true);
+    throw new Error('Your session ended. Reload and sign in again.');
   }
+  if (r.status===429) throw new Error('Too many requests. Wait a minute, then try again.');
   const data = await r.json().catch(()=>null);
   if (!r.ok) throw new Error(data?.error_description || data?.msg || data?.error || data?.message || 'Request failed. Try again.');
   return data;
@@ -409,15 +438,17 @@ const box = (title,html,msg='',cls='') => {main.innerHTML = `<h1>${title}</h1>${
 const field = (name,label,type='text',extra='required',value='') => `<label>${label}<input name="${name}" type="${type}" value="${esc(value)}" ${extra}></label>`;
 function onSubmit(fn){
   const f = main.querySelector('form');
-  f.onsubmit = async e=>{
-    e.preventDefault(); const b=f.querySelector('button'); b.disabled=true;
-    try{await fn(Object.fromEntries(new FormData(f)))}
-    catch(err){
-      let n=f.querySelector('.note'); if(!n){f.insertAdjacentHTML('afterbegin','<div class="note bad" role="alert"></div>'); n=f.querySelector('.note')}
-      n.textContent=err.message;
-    }
-    b.disabled=false;
-  };
+ f.onsubmit = async e=>{
+  e.preventDefault();
+  const b=f.querySelector('button'), label=b.textContent;
+  b.disabled=true; b.textContent='Please wait…';
+  try{await fn(Object.fromEntries(new FormData(f)))}
+  catch(err){
+    let n=f.querySelector('.note'); if(!n){f.insertAdjacentHTML('afterbegin','<div class="note bad" role="alert"></div>'); n=f.querySelector('.note')}
+    n.textContent=err.message;
+  }
+  b.disabled=false; b.textContent=label;
+};
 }
 
 /* ---- account screens ---- */
@@ -580,7 +611,7 @@ editProfile = function(){
 /* NSPP anthology shop v2 */
 (()=>{
   const BOOKS = {2016:'The Sun Will Rise Again',2017:'Mixed History',2018:'Deep Dreams',2019:'Micah',2020:'The House That Built Me',2021:'Portrait of Water'};
-  const COVERS = {2016:'the sun will rise again cover.jpeg',2017:'mixed history cover.jpeg',2018:'deep dreams cover.jpeg',2019:'micah cover.jpeg',2020:'the house that built me cover.jpeg'};
+  const COVERS = {2016:'the sun will rise again cover.jpeg',2017:'mixed history cover.jpeg',2018:'deep dreams cover.jpeg',2019:'micah cover.jpeg',2020:'the house that built me cover.jpeg',2021:'portrait of water cover.jpeg'};
   const KEY_ = 'nsppBook';
   const store = fn => { try{ return fn(sessionStorage); }catch{ return null; } };
 
@@ -688,69 +719,6 @@ editProfile = function(){
   }
   new MutationObserver(render).observe(main,{childList:true});
   render();
-})();
-</script>
-<script>
-/* NSPP matric number and school ID */
-(()=>{
-  const previous = editProfile;
-  editProfile = function(){
-    previous();
-    const form = main.querySelector('form'), anchor = form?.querySelector('input[type=checkbox]')?.closest('label');
-    if (!anchor) return;
-    const old = profile?.id_card_path;
-    const field_ = (text,input) => { const l = document.createElement('label'); l.append(text,input); anchor.before(l); return input; };
-    const matric = field_('Matric number', document.createElement('input'));
-    matric.name = 'matric_number'; matric.required = true; matric.minLength = 3; matric.maxLength = 40; matric.value = profile?.matric_number || '';
-    const file = field_(old ? 'School ID card (saved; choose a file to replace it)' : 'School ID card (photo or PDF)', document.createElement('input'));
-    file.type = 'file'; file.accept = 'image/jpeg,image/png,image/webp,application/pdf'; file.required = !old;
-
-    const note = document.createElement('div'); note.className = 'note bad'; note.hidden = true; note.setAttribute('role','alert'); form.prepend(note);
-
-    async function upload(f){
-      let blob = f;
-      if (f.type.startsWith('image/')){          // shrink phone photos
-        const img = await createImageBitmap(f), s = Math.min(1,1400/Math.max(img.width,img.height));
-        const c = document.createElement('canvas'); c.width = Math.round(img.width*s); c.height = Math.round(img.height*s);
-        c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-        blob = await new Promise(r=>c.toBlob(r,'image/jpeg',.82));
-      }
-      if (!blob || !['image/jpeg','application/pdf'].includes(blob.type)) throw new Error('Use a photo or a PDF.');
-      if (blob.size > 2097152) throw new Error('The file must be under 2 MB.');
-      await call('/auth/v1/user');               // refreshes an expired login
-      const path = `${session.user.id}/${crypto.randomUUID()}.${blob.type==='application/pdf'?'pdf':'jpg'}`;
-      const r = await fetch(`${URL_}/storage/v1/object/student-ids/${path}`,{method:'POST',body:blob,signal:AbortSignal.timeout(60000),
-        headers:{apikey:KEY,Authorization:'Bearer '+session.access_token,'Content-Type':blob.type}});
-      if (!r.ok) throw new Error('Your ID could not be uploaded. Try again.');
-      return path;
-    }
-
-    let uploaded = null;
-    form.onsubmit = async e=>{
-      e.preventDefault();
-      const button = form.querySelector('button'); button.disabled = true; note.hidden = true;
-      try{
-        const data = Object.fromEntries(new FormData(form));   // file input has no name, so it is excluded
-        if (file.files[0] && !uploaded) uploaded = await upload(file.files[0]);
-        await call('/rest/v1/profiles?on_conflict=user_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates'},
-          body:{...data,user_id:session.user.id,is_undergraduate:true,id_card_path:uploaded||old}});
-        await dashboard('Profile saved.');
-      }catch(err){
-        note.textContent = /profiles_matric_unique/.test(err.message) ? 'This matric number is already registered for this school.' : err.message;
-        note.hidden = false; note.scrollIntoView({block:'center'});
-      }
-      button.disabled = false;
-    };
-    file.onchange = () => { uploaded = null; };
-  };
-
-  // people who registered earlier must add the details too
-  const check = () => {
-    const title = main.querySelector('h1')?.textContent;
-    if (session && profile && (title==='Payment' || title==='Submit your poem') && !(profile.matric_number && profile.id_card_path)) editProfile();
-  };
-  new MutationObserver(check).observe(main,{childList:true});
-  check();
 })();
 </script>
 <script>
