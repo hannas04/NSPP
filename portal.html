@@ -7,7 +7,7 @@
   <meta name="referrer" content="no-referrer">
   <meta
     http-equiv="Content-Security-Policy"
-    content="default-src 'none'; img-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data:; connect-src https://*.supabase.co; base-uri 'none'; form-action 'none'"
+    content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src https://grqjhhkhqkasapqdendc.supabase.co; base-uri 'none'; form-action 'none'"
   >
   <title>Applicant Portal | NSPP</title>
   <link
@@ -381,6 +381,7 @@
 <main id="main">Loading…</main>
 <script>
 'use strict';
+if (self !== top) { document.documentElement.innerHTML = ''; throw new Error('Framing blocked'); }   // stops clickjacking
 const URL_ = "https://grqjhhkhqkasapqdendc.supabase.co";
 const KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdycWpoaGtocWthc2FwcWRlbmRjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzNDU2MDksImV4cCI6MjExMzkyMTYwOX0.HArXTi4s1sPc-Z0yD-rtpRcb7eaaU2YalL3o8KHIJMQ"; // anon key only
 
@@ -388,22 +389,9 @@ const $ = s => document.querySelector(s);
 const main = $('#main');
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const here = location.origin + location.pathname;
-let session = null, profile = null;
+let session = null, profile = null, fee = null;
 try{session = JSON.parse(sessionStorage.getItem('nspp'))}catch{}
 function keep(s){session=s;$('#out').hidden=!s;try{s?sessionStorage.setItem('nspp',JSON.stringify(s)):sessionStorage.removeItem('nspp')}catch{}}
-
-// async function call(path,{method='GET',body,headers={}}={},retried){
-//   const r = await fetch(URL_+path,{method,signal:AbortSignal.timeout(30000),
-//     headers:{apikey:KEY,Authorization:'Bearer '+(session?session.access_token:KEY),'Content-Type':'application/json',...headers},body:body&&JSON.stringify(body)});
-//   if (r.status===401 && session?.refresh_token && !retried){
-//     const n = await fetch(URL_+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:session.refresh_token})});
-//     if (n.ok){keep(await n.json()); return call(path,{method,body,headers},true)}
-//     keep(null); throw new Error('Your session ended. Reload and sign in again.');
-//   }
-//   const data = await r.json().catch(()=>null);
-//   if (!r.ok) throw new Error(data?.error_description || data?.msg || data?.error || data?.message || 'Request failed. Try again.');
-//   return data;
-// }
 
 let refreshing = null;
 function refresh(){
@@ -474,7 +462,7 @@ function forgot(){
   $('#back').onclick=()=>signIn();
 }
 function reset(){
-  box('Reset password',`<form>${field('password','New password','password','required minlength="8"')}<button>Save password</button></form>`);
+  box('Reset password',`<p>Account: <b>${esc(session.user.email)}</b></p><form>${field('password','New password','password','required minlength="8"')}<button>Save password</button></form>`);
   onSubmit(async d=>{await call('/auth/v1/user',{method:'PUT',body:d}); await dashboard('Password changed.')});
 }
 
@@ -488,6 +476,7 @@ async function dashboard(msg=''){
     call('/rest/v1/site_settings?select=key,value')]);
   profile = p[0];
   const s = Object.fromEntries(settings.map(r=>[r.key,r.value]));
+  fee = Number(s.fee_ngn) || null;
   if (sub[0]) return received(sub[0]);
   if (!profile) return editProfile();
   if (s.submissions!=='open') return box('Submissions closed','<p>Please check back when the call opens.</p>',msg);
@@ -554,6 +543,12 @@ function poem(msg=''){
 
 const received = s => box('Submission received',`<p>Reference: <b>${esc(s.reference)}</b>. Keep this number.</p><p>Title: ${esc(s.title)}<br>Edition: NSPP 2027<br>Date: ${esc(new Date(s.created_at).toLocaleDateString('en-NG'))}<br>Status: ${esc(s.status)}</p><div class="poem">${esc(s.poem)}</div>`,'Your poem was submitted.','ok');
 
+function confirmAccount(){
+  box('Confirm your account',`<p>You opened an email link for <b>${esc(session.user.email)}</b>.</p><form><button>Continue</button></form><button class="alt" id="no">This is not me</button>`);
+  onSubmit(()=>dashboard('Email verified.'));
+  $('#no').onclick=()=>$('#out').click();
+}
+
 /* ---- start ---- */
 $('#out').onclick=async()=>{try{await call('/auth/v1/logout?scope=local',{method:'POST'})}catch{} keep(null); profile=null; signIn()};
 (async()=>{
@@ -565,7 +560,7 @@ $('#out').onclick=async()=>{try{await call('/auth/v1/logout?scope=local',{method
     if (hash.get('access_token')){
       keep({access_token:hash.get('access_token'),refresh_token:hash.get('refresh_token')});
       session.user = await call('/auth/v1/user'); keep(session);
-      return hash.get('type')==='recovery' ? reset() : await dashboard('Email verified.');
+      return hash.get('type')==='recovery' ? reset() : confirmAccount();
     }
     if (!session) return signIn(ref?'Sign in to confirm your payment. Do not pay again.':'');
     keep(session);
@@ -636,7 +631,7 @@ editProfile = function(){
       img.onerror = () => img.remove();
       card.append(img);
     }
-    const b = make('button', `${owned?'Download':'Buy for ₦1,000'} · ${BOOKS[year]} (${year})`, owned?'':'alt');
+    const b = make('button', `${owned?'Download':fee?'Buy for ₦'+fee.toLocaleString('en-NG'):'Buy'} · ${BOOKS[year]} (${year})`, owned?'':'alt');
     b.type = 'button'; b.style.width = '100%';
     b.onclick = async()=>{
       b.disabled = true; msg.textContent = 'Please wait…';
@@ -686,7 +681,7 @@ editProfile = function(){
     if (title==='Payment'){
       main.querySelector('.box form')?.remove();
       const info = main.querySelector('.box p');
-      if (info) info.textContent = 'One ₦1,000 anthology unlocks your poem submission.';
+      if (info) info.textContent = `One ${fee?'₦'+fee.toLocaleString('en-NG')+' ':''}anthology unlocks your poem submission.`;
       main.querySelector('h1').after(el);
     } else if (before) main.querySelector('h1').after(el);
     else main.append(el);
@@ -770,7 +765,7 @@ editProfile = function(){
 
     form.onsubmit = async e=>{
       e.preventDefault();
-      const button = form.querySelector('button'); button.disabled = true; note.hidden = true;
+      const button = form.querySelector('button'), label = button.textContent; button.disabled = true; button.textContent = 'Please wait…'; note.hidden = true;
       try{
         const body = {...Object.fromEntries(new FormData(form)), user_id:session.user.id, is_undergraduate:true};
         for (const item of files){
@@ -783,7 +778,7 @@ editProfile = function(){
         note.textContent = /profiles_matric_unique/.test(err.message) ? 'This matric number is already registered for this school.' : err.message;
         note.hidden = false; note.scrollIntoView({block:'center'});
       }
-      button.disabled = false;
+      button.disabled = false; button.textContent = label;
     };
   };
 

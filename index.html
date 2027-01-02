@@ -12,7 +12,7 @@
   <link rel="preload" as="image" href="hero.jpg">
   <meta
     http-equiv="Content-Security-Policy"
-    content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data:; connect-src https://*.supabase.co; base-uri 'none'; form-action 'self'"
+    content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data:; connect-src https://grqjhhkhqkasapqdendc.supabase.co; base-uri 'none'; form-action 'self'"
   >
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
@@ -799,7 +799,7 @@ async anthology(id){
   const all = await get('anthologies'), a = all.find(x=>x.year==id);
   if (!a) return null;
   
-  return sec(`<div class="split"><div>${cover(a)}</div><div><h1>${esc(a.title)}</h1><p>${+a.year} NSPP anthology</p>${paras(a.description||'[Approved description and publication details]')}<h2>${price(a)}</h2><a class="btn full" href="portal.html?book=${+a.year}">Buy anthology</a><p style="margin-top:16px">Digital edition: [file format]. After verified payment, download from your account or an expiring link sent by email.</p></div></div><h2 style="margin-top:52px">Related anthologies</h2>${shelf(all.filter(x=>x.year!=a.year).slice(0,3))}`);
+  return sec(`<div class="split"><div>${cover(a)}</div><div><h1>${esc(a.title)}</h1><p>${+a.year} NSPP anthology</p>${paras(a.description||'[Approved description and publication details]')}<h2>${price(a)}</h2><a class="btn full" href="portal.html?book=${+a.year}">Buy anthology</a><p style="margin-top:16px">Digital edition (PDF). After verified payment, download it from your account.</p></div></div><h2 style="margin-top:52px">Related anthologies</h2>${shelf(all.filter(x=>x.year!=a.year).slice(0,3))}`);
 },
 faqs(){
   setTimeout(bindContact);
@@ -876,4 +876,3 @@ addEventListener('offline',()=>toast('You are offline. Some information may be o
   }catch{}
 })();
 </script>
-
